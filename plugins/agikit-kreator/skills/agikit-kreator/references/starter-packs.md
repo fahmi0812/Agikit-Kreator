@@ -69,7 +69,7 @@ Agar bank template tidak pernah terasa sempit atau seragam, jangan pakai 1 skrip
 
 **3-Tier Content Funnel (Rasio Sehat agar Tidak 0 Views & Tidak 0 Penjualan):**
 Tentukan peran tiap episode sebelum menulis skrip (pantau **Watch Time, Sends / DM Shares, Saves, Comments, & Profile Visits** — bukan sekadar *Views*):
-- **`TOF_attraction` (~60%):** Konten mudah dibagikan untuk memperluas jangkauan (*reach & Sends / DM shares* — Concept Race, Visual Shock, Myth-Bust).
+- **`TOF_attraction` (~60%):** Konten mudah dibagikan untuk memperluas jangkauan (*reach & Sends / DM shares* — Concept Race, Visual Shock, Myth-Bust). *Contoh pemicu Sends (`Micro-Countdown` / `Direct Challenge`):* **subversi parentetis *deadpan*** + **hitung mundur eskalatif ber-*payoff* nyata di `#5`** — wajib ***motion-native* di 1 channel autentik** (dilarang kloning slideshow statis lintas akun bayangan; patuhi `QA-02` & `QA-14(2)`).
 - **`MOF_community` (~30%):** Konten yang mengajar & membangun kepercayaan (*saves & comments* — framework, checklist, breakdown, tutorial ringkas).
 - **`BOF_authority` (~10%):** Konten pematah keberatan (*objection-breaker*) dengan bukti/demo nyata untuk konversi ke **Affiliate** atau **Produk Digital** (bio/link/keranjang).
 

@@ -12,6 +12,9 @@ Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme t
    - Alur paket data, arsitektur sistem, anatomi bug/enkripsi, kartu UI bergerak, garis panah animasi, dan sorotan kode yang bersih tanpa artefak teks AI.
 3. **Kinetic Typography & Hook Cards:**
    - Teks punchy sinkron dengan beat/narasi untuk pembuka video atau disisipkan di antara klip statis/diagram.
+4. **5 Primitif Hook Visual-Data (`0–3s`, 100% *brand-safe*) & Higienitas Layar:**
+   - Pilih salah satu primitif kode: *(1) Value/Price Shock* (angka/biaya besar yang membelah ekspektasi), *(2) Big Split* (dua garis/metrik kontras bergerak serempak), *(3) Myth Cross-Out* (klaim umum dicoret cepat lalu diganti fakta inti), *(4) Scale/Size Shock* (*pan/zoom* batang perbandingan ekstrem), *(5) Map/System Zoom* (*focal zoom* `~3×` dari peta/sistem luas tepat ke satu anomali).
+   - Terapkan disiplin **satu frasa atau angka besar dalam satu waktu** (*one big phrase/number at a time*) — hindari kotak *bullet* generik atau kartu *glowing* penuh teks, dan gunakan deskriptor tata bahasa visual murni tanpa slug gaya/nama kreator bermerek dagang.
 
 > **Cross-Platform Compliance Box (`QA-02, QA-14`):**
 > - **Anti-Text-Montage & Anti-Slideshow:** Selalu padukan *kinetic typography* dengan diagram/objek beranimasi kontinu + VO manusia orisinal agar tidak terkena larangan *Text Montage / Static Video* (Meta CMP) maupun *Inauthentic Content* (YPP).
@@ -26,6 +29,7 @@ Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme t
 3. **Pilih Skill & Kontrak Render Deterministik:**
    - Untuk animasi React terstruktur & timeline kompleks: ikuti skill **`remotion`** atau **`motionmaxxing`** / **`gsap-timeline`** yang sudah terpasang (atau skill MIT eksternal opsional seperti `yihui-dev/awesome-opus5-5-videos` / `NiazMorshed2007/reanimate` bila dipasang sendiri oleh user tanpa mem-vendor ke repo). Boleh juga merujuk `XiaoyeCodes/code-animation-prompts` sebagai **skill eksternal opsional** yang dipasang user sendiri (*catatan lisensi: inti koleksinya non-MIT dan melarang bundling/resale komersial — dilarang menyalin atau mem-vendor 125 MB asetnya ke repo Agikit Kreator*).
    - Untuk halaman **HTML5 Canvas / SVG self-contained** (`studio/episodes/<ep_id>/scene.html`): standarkan ke **`window.renderAt = async (t) => { ... }`** (berbasis detik `float`), dukung query **`?export=1`** (matikan `requestAnimationFrame` & CSS autoplay serta kunci *seeded RNG*), dan tunggu **`await document.fonts.ready`** sebelum menangkap frame. Aset **Live Editable SVG** dari **Nano Banana 3** (Google Flow) dapat langsung dimasukkan ke `scene.html` / Remotion untuk explainer callout.
+   - **Authoring Dual-Aspect Parametrik (`16:9` + `9:16`):** Turunkan layout, skala font, dan margin aman `QA-11` dari dimensi kanvas (`const isPortrait = height > width;`) sehingga **satu file scene** dapat di-render bersih untuk `16:9` dan `9:16` tanpa duplikasi kode.
 4. **Integrasi Audio (Opsional):**
    - Padukan dengan voiceover sendiri (`vo_tight.wav`) atau BGM/SFX orisinal dari **Google Flow Music** (`renders/bgm.mp3`).
 
@@ -33,6 +37,13 @@ Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme t
 
 ## 3. Render & Visual QA (`ffmpeg`)
 Jangan pernah menambahkan Playwright, Chromium, atau library render lain ke dalam `studio/pyproject.toml` (`dependencies = []`). Playwright/Chromium tetap bersifat **eksternal/ad-hoc** di luar `studio/`.
+
+**Pre-Render 4-Point Visual QA Gate (0 deps tambahan — jalankan sebelum pipe render penuh):**
+Tangkap dan periksa **3–4 timestamp kunci** (`t=0.0s`, *mid-beat*, klimaks, dan akhir) pada setiap rasio target (`16:9` / `9:16`) untuk memverifikasi:
+1. **0 teks terpotong/overflow** di tepi kanvas atau panel.
+2. **0 tumpang tindih elemen** (*overlap* antar-label, objek, atau caption).
+3. **0 tabrakan zona aman UI `9:16` (`QA-11`)** — area bawah ~20% (caption di zona *lower-center* `62–72%`, bukan `~80%`) dan kolom tombol kanan tetap bebas.
+4. **0 frame kosong atau beku beruntun (`QA-02`)** — progres visual berubah nyata sebelum mulai mengalirkan seluruh frame ke `ffmpeg`.
 
 **Jalur Utama — Streaming Pipe Tanpa File PNG Sementara (`ffmpeg -f image2pipe`):**
 ```bash
@@ -55,7 +66,7 @@ ffmpeg -y -framerate 30 -i "<frame_dir>/frame_%05d.png" \
 ```
 *(Jika belum ada audio, hapus `-i ...bgm.mp3 -map 1:a:0 -shortest -c:a aac -b:a 192k` dan gunakan `-map 0:v:0`).*
 
-**Spesifikasi Caption & Safe-Zone (`QA-11`, 0 biaya aplikasi tambahan):** Render caption langsung di kode/Remotion — maksimal **2–4 kata per frasa**, tidak bertumpuk antar-beat, font tebal dengan *stroke + drop shadow*, dan aman dari ~20% area bawah serta tombol sisi kanan Shorts `9:16`.
+**Spesifikasi Caption & Safe-Zone (`QA-11`, 0 biaya aplikasi tambahan):** Render caption langsung di kode/Remotion — maksimal **2–4 kata per frasa**, tidak bertumpuk antar-beat, font tebal dengan *stroke + drop shadow*, diposisikan di zona *lower-center* **`62–72%`** (aman dari ~20% area bawah — jangan `~80%` — serta bebas dari tombol sisi kanan Shorts `9:16`).
 
 Setelah render selesai:
 1. Buat 12-frame contact sheet (`qa/final_sheet12.png`) via `ffmpeg` untuk memverifikasi teks tidak terpotong di zona aman (margin atas/bawah Reels), transisi mulus, **progres visual kontinu di seluruh frame**, dan **0 duplikasi klip (*loop padding*)** (`QA-02, QA-14`).

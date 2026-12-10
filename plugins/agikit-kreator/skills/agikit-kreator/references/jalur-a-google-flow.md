@@ -61,7 +61,7 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
 - **Urutan Sinkronisasi VO-First (Wajib agar Audio/Visual tidak meleset):**
   1. Rekam VO (`vo_raw.wav`) → jalankan `ffmpeg silenceremove` untuk membuang jeda kosong **sebelum** mengukur durasi visual.
   2. Ukur timestamp tiap beat suara → kunci durasi & window trim klip video mengikuti ritme VO.
-  3. Ambil BGM orisinal dari **Flow Music (Lyria)** (`renders/bgm.mp3`), terapkan `sidechaincompress` *ducking* di bawah VO + angkat volume saat klimaks, jaga `0.0–1.0s` bebas SFX keras, dan pertahankan `QA-07` pada prompt video Veo agar foley native (cipratan, kerenyahan, langkah kaki) tetap bersih tanpa tabrakan musik.
+  3. Ambil BGM orisinal dari **Flow Music (Lyria)** (`renders/bgm.mp3`), terapkan `sidechaincompress` *ducking* di bawah VO + angkat volume saat klimaks lalu mastering **`loudnorm` `-14 LUFS` / `-1 dBTP`** agar volume konsisten lintas YT/TikTok/Meta, jaga `0.0–1.0s` bebas SFX keras, dan pertahankan `QA-07` pada prompt video Veo agar foley native (cipratan, kerenyahan, langkah kaki) tetap bersih tanpa tabrakan musik.
 
 ---
 
@@ -95,14 +95,22 @@ Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tam
   ```bash
   ffmpeg -y -i 'studio/episodes/<ep_id>/renders/bgm.mp3' -i 'studio/episodes/<ep_id>/renders/vo_tight.wav' -filter_complex '[0:a]volume=0.35[bg];[bg][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=250[ducked];[ducked][1:a]amix=inputs=2:duration=longest:normalize=0[out]' -map '[out]' -c:a aac -b:a 192k 'studio/episodes/<ep_id>/renders/mix.m4a'
   ```
+- **Mastering Loudness Siaran (`-14 LUFS` / `-1 dBTP`, 0 deps tambahan — jalankan setelah ducking agar konsisten di YT/TikTok/Meta):**
+  ```bash
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/mix.m4a' -af 'loudnorm=I=-14:TP=-1:LRA=11' -c:a aac -b:a 192k 'studio/episodes/<ep_id>/renders/mix_master.m4a'
+  ```
 - **Concat Klip Final (`concat` demuxer → `assembled.mp4`):**
   *(buat `renders/clips.txt` berisi `file 'S01_trimmed.mp4'` dst., pastikan resolusi/fps sama atau re-encode ringan)*
   ```bash
-  ffmpeg -y -f concat -safe 0 -i 'studio/episodes/<ep_id>/renders/clips.txt' -i 'studio/episodes/<ep_id>/renders/mix.m4a' -map 0:v:0 -map 1:a:0 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart 'studio/episodes/<ep_id>/renders/assembled.mp4'
+  ffmpeg -y -f concat -safe 0 -i 'studio/episodes/<ep_id>/renders/clips.txt' -i 'studio/episodes/<ep_id>/renders/mix_master.m4a' -map 0:v:0 -map 1:a:0 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart 'studio/episodes/<ep_id>/renders/assembled.mp4'
   ```
 - **Burn-in Caption `.ass` (jalankan dari dalam `renders/` agar bebas error path spasi/Windows `C:\` di filter `ass=`):**
   ```bash
   cd 'studio/episodes/<ep_id>/renders' && ffmpeg -y -i assembled.mp4 -vf 'ass=captions.ass' -c:v libx264 -pix_fmt yuv420p -c:a copy -movflags +faststart final.mp4
+  ```
+- **0-Credit Micro-Slow VO-Timing Rescue (`0.83×–0.85×` ringan, saat baris VO sedikit melampaui klip ~3s — hapus `-af 'atempo=0.83'` jika klip bisu; untuk selisih lebih panjang, sisipkan 1 beat `static_4k` bergerakan kontinu daripada membakar kredit regenerate):**
+  ```bash
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/S01_trimmed.mp4' -vf 'setpts=PTS/0.83' -af 'atempo=0.83' -c:v libx264 -pix_fmt yuv420p -c:a aac 'studio/episodes/<ep_id>/renders/S01_microslow.mp4'
   ```
 - **Optical-Flow Slow-Mo Rescue (`minterpolate` + `atempo`, khusus klip 2–4s terlalu cepat — hapus `-af atempo=0.75` jika klip tanpa audio):**
   ```bash

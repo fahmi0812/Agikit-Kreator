@@ -6,7 +6,7 @@ Gunakan playbook ini **hanya setelah Gate 3 menyetujui `renders/final.mp4`** ata
 
 ## 1. Pre-Publish Video Verification Gate (Wajib)
 Jalankan 4 cek ini sebelum file keluar ke platform mana pun:
-1. **Cek Teknis (`ffprobe`), Clean Audio & Optimasi Bitrate:** Verifikasi resolusi (`1080x1920` untuk `9:16` atau `1920x1080` untuk `16:9`), pixel format `yuv420p`, `30/60fps`, audio stream aktif tanpa bisu/clipping, dan durasi sesuai target. Khusus **`9:16` berdurasi `60–180s` (YT Shorts 1–3m / TikTok CRP)**, wajib **0 musik klaim pihak ketiga** (pakai Flow Music/Lyria atau audio bebas klaim agar 100% porsi Creator Pool utuh & bebas pembatasan claimant). Untuk upload X/IG/TikTok, downscale **Lanczos `1080p` 60fps** dari master tinggi mencegah kompresi ulang agresif; untuk YouTube Long-Form `16:9`, unggah master `4K` bila tersedia demi bitrate VP9/AV1 lebih tinggi.
+1. **Cek Teknis (`ffprobe`), Clean Audio (`-14 LUFS`) & Optimasi Bitrate:** Verifikasi resolusi (`1080x1920` untuk `9:16` atau `1920x1080` untuk `16:9`), pixel format `yuv420p`, `30/60fps`, audio stream aktif tanpa bisu/clipping dengan target loudness **`-14 LUFS` / `-1 dBTP`** (konsisten lintas YouTube/TikTok/Meta), dan durasi sesuai target. Khusus **`9:16` berdurasi `60–180s` (YT Shorts 1–3m / TikTok CRP)**, wajib **0 musik klaim pihak ketiga** (pakai Flow Music/Lyria atau audio bebas klaim agar 100% porsi Creator Pool utuh & bebas pembatasan claimant). Untuk upload X/IG/TikTok, downscale **Lanczos `1080p` 60fps** dari master tinggi mencegah kompresi ulang agresif; untuk YouTube Long-Form `16:9`, unggah master `4K` bila tersedia demi bitrate VP9/AV1 lebih tinggi.
    ```bash
    ffprobe -v error -show_entries format=duration -show_entries stream=codec_name,pix_fmt,width,height,r_frame_rate -of json "studio/episodes/<ep_id>/renders/final.mp4"
    ```
@@ -32,8 +32,9 @@ Simpan paket distribusi tepat di sebelah `prompts.md` & `prompts.html` (tersimpa
 `studio/episodes/<ep_id>/publish_pack.md`
 
 Ambil nama produk/SKU & link dari `studio/CONTENT-BANK.csv`, lalu isi **6 blok ter-humanize** yang siap pakai:
-1. **YouTube Shorts (Checklist Studio Desktop):**
-   - **Judul & Intent Deskripsi:** Hook di kata awal, `≤50` karakter, maks 1 kata `ALL-CAPS`, **0 hashtag di judul**. *Story/Feed Shorts* → deskripsi minimal & 0 spam hashtag; *Tutorial/Forensics/Search Shorts* → deskripsi & kata kunci natural.
+1. **YouTube Shorts & Long-Form (Checklist Studio Desktop):**
+   - **Judul & Intent Deskripsi:** Untuk Shorts umum: hook di kata awal, `≤50` karakter, maks 1 kata `ALL-CAPS`, **0 hashtag di judul**. Khusus **Story-Short (`60–105s`)**: judul **`5–8 kata`**, opsional 1 emoji, **tanpa nama tokoh/subjek** (tahan rasa ingin tahu hingga *delayed reveal*). *Story/Feed Shorts* → deskripsi minimal & 0 spam hashtag; *Tutorial/Forensics/Search Shorts* → deskripsi & kata kunci natural.
+   - **Packaging Long-Form `16:9`:** Judul **`<60` karakter**, teks thumbnail **`≤3` kata**, masukkan **kata kunci utama di 2 baris awal deskripsi**, susun **chapter timestamp mengikuti beat cerita**, dan lewati daftar spam 15 tag.
    - **Custom Thumbnail (`9:16`, 0 kredit) & `Related Video`:** Gunakan/edit `anchors/S01_anchor.png` bertemplate konsisten dengan fokus di **zona tengah `4:5`** (aman crop Home/Subs); tautkan **`Related Video`** ke Long-Form induk memakai angle **Curiosity-Teaser** (bukan rangkuman datar).
    - **AI Disclosure (SynthID/C2PA) & CTA Hygiene:** Centang *Altered or synthetic content* (`14328491`) secara jujur untuk simulasi realistis / impersonasi orang nyata (TTS umum & animasi 2D bergaya dikecualikan; abai berulang berisiko suspensi YPP; topik sensitif memicu label di dalam player). Veo/Lyria menyematkan **SynthID** (`youtube.com/verify-ai`), sedangkan `ffmpeg` menghapus C2PA/IPTC — aktifkan toggle manual untuk visual fotorealistis AI. Dilarang menyelipkan CTA *"subscribe"* di tengah video — gunakan **0-CTA Loop-First** (`15–35s`, 1 siklus cerita utuh) atau opsional **1-word comment trigger** bernilai di akhir non-loop (`35–60s`).
    - **YT Shopping Affiliate, Non-Clickable Links & Pengingat YPP 2027:** Tautan deskripsi/komentar Shorts **tidak dapat diklik** (`9054257`) → arahkan konversi lewat **YouTube Shopping Affiliate** (`500+` subs YPP, termasuk **Shopee ID**), **`Related Video`** ke Long-Form, atau **Profile Links**; centang *Paid Promotion* (`154235`) bila ada kompensasi/affiliate berbayar. **YPP 2027:** partner lama wajib setujui syarat baru sebelum **31 Jan 2027**; mulai **1 Feb 2027**, syarat baru Ad YPP naik menjadi **8K jam / 20M Shorts** + lantai bergulir **10M Shorts/90h** untuk Shorts Creator Pool (tier Shopping `500` subs tetap utuh).
@@ -56,9 +57,12 @@ Ambil nama produk/SKU & link dari `studio/CONTENT-BANK.csv`, lalu isi **6 blok t
 
 ---
 
-## 5. Update Master Bank (`studio/CONTENT-BANK.csv`)
+## 5. Update Master Bank (`studio/CONTENT-BANK.csv`) & Audit 48 Jam
 1. Catat atau perbarui baris episode di `studio/CONTENT-BANK.csv` (`ep_id`, `created_date`, `title`, `format`, `path_mode`, `hook_3s`, `affiliate_product`, `affiliate_link`, `status`: `idea|draft|rendered|published`, dan URL per platform).
-2. Setelah tayang (audit 48 jam), isi 4 metrik retensi (`engaged_views`, `stayed_watch_pct`, `apv_pct`, `notes`) sesuai disiplin **Ship-First SOP (3–5 episode)** di `studio/BRAND-BIBLE.md` — catat **peran funnel (`TOF`/`MOF`/`BOF`), Saves/Shares/Comments, detik persis drop-off kurva retensi, pertanyaan berulang di komentar**, dan hasil **uji A/B 2 slot jam UTC (1 minggu)** di kolom `notes`.
+2. **Audit 48 Jam — *Retention-Query* (`>30s`) & Loop Perbaikan 3 Episode:** Isi metrik retensi (`engaged_views`, `stayed_watch_pct`, `apv_pct`, `notes`) sesuai disiplin **Ship-First SOP (3–5 episode)** di `studio/BRAND-BIBLE.md` — catat **`CTR` (Long-Form), peran funnel (`TOF`/`MOF`/`BOF`), Saves/Shares/Comments, detik persis drop-off kurva retensi, pertanyaan berulang di komentar**, dan hasil **uji A/B 2 slot jam UTC (1 minggu)** di kolom `notes`. Jawab pertanyaan retensi ***"cerita/beat mana yang paling kuat menahan penonton melewati detik ke-30 (`>30s`)?"*** lalu turunkan menjadi **5 perbaikan konkret untuk 3 episode berikutnya**.
+3. **Pemicu Remake `≥2×` Median & Batas Aman Uji Hook (`1 Body × 3–5 Hooks`):**
+   - Setiap kali 1 episode menembus **`≥2×` median channel sendiri**, susun **3 konsep *Part 2* / *sibling* dengan *body* segar** (eksekusi & visual baru, bukan potong-ulang rekaman lama).
+   - Isolasi variabel **`1 Body × 3–5 Hooks`** dibatasi ketat **hanya untuk *IG Trial Reels*, iklan berbayar / *Spark Ads*, atau seleksi internal pra-publish** — **dilarang keras** mengunggah ulang *body* nyaris duplikat ke feed organik **YouTube Shorts** atau **TikTok** (`QA-14`, YouTube Help `2801973`).
 
 ---
 
