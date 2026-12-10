@@ -7,6 +7,7 @@ Supports Python >=3.9 using pure standard library modules so `scripts/install.py
 from __future__ import annotations
 
 import argparse
+from datetime import date
 import hashlib
 import json
 import os
@@ -22,6 +23,7 @@ LEGACY_PLUGIN_ID = "fokus-kreator-studio"
 BUNDLED_PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 BUNDLED_TEMPLATES_DIR = BUNDLED_PLUGIN_ROOT / "templates"
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".mkv", ".webm")
+DEFAULT_TREND_TTL_DAYS = 30
 IGNORED_TREE_NAMES = {"__pycache__", ".DS_Store", "Thumbs.db"}
 WINDOWS_RESERVED_NAMES = {
     "con",
@@ -352,11 +354,88 @@ def _dir_size_mb(root: Path) -> float:
     return round(total / (1024 * 1024), 2)
 
 
+def inspect_trend_bank(
+    data_root: Path,
+    *,
+    today: date | None = None,
+) -> dict[str, Any]:
+    """Inspect local 30-day trend bank freshness (read-only, stdlib only)."""
+    trend_path = data_root / "trend-bank.local.md"
+    if not trend_path.is_file():
+        return {
+            "status": "missing",
+            "path": str(trend_path),
+            "updated_at": None,
+            "age_days": None,
+            "ttl_days": DEFAULT_TREND_TTL_DAYS,
+        }
+
+    ref_today = today or date.today()
+    try:
+        with trend_path.open("r", encoding="utf-8", errors="ignore") as fh:
+            head_lines = [fh.readline() for _ in range(30)]
+        head = "".join(head_lines)
+    except OSError:
+        return {
+            "status": "stale",
+            "path": str(trend_path),
+            "updated_at": None,
+            "age_days": None,
+            "ttl_days": DEFAULT_TREND_TTL_DAYS,
+        }
+
+    ttl_days = DEFAULT_TREND_TTL_DAYS
+    ttl_match = re.search(r"(?im)^\s*ttl_days\s*:\s*(\d+)\s*$", head)
+    if ttl_match:
+        parsed_ttl = int(ttl_match.group(1))
+        if 1 <= parsed_ttl <= 365:
+            ttl_days = parsed_ttl
+
+    date_match = re.search(r"(?im)^\s*updated_at\s*:\s*['\"]?(\d{4}-\d{2}-\d{2})['\"]?\s*$", head)
+    if not date_match:
+        return {
+            "status": "stale",
+            "path": str(trend_path),
+            "updated_at": None,
+            "age_days": None,
+            "ttl_days": ttl_days,
+        }
+
+    raw_date = date_match.group(1)
+    try:
+        updated_date = date.fromisoformat(raw_date)
+    except ValueError:
+        return {
+            "status": "stale",
+            "path": str(trend_path),
+            "updated_at": None,
+            "age_days": None,
+            "ttl_days": ttl_days,
+        }
+
+    raw_age = (ref_today - updated_date).days
+    if -1 <= raw_age <= ttl_days:
+        status = "fresh"
+        age_days = max(0, raw_age)
+    else:
+        status = "stale"
+        age_days = raw_age
+
+    return {
+        "status": status,
+        "path": str(trend_path),
+        "updated_at": raw_date,
+        "age_days": age_days,
+        "ttl_days": ttl_days,
+    }
+
+
 def probe_workspace(
     workspace_root: Path,
     *,
     studio_root: Path | None = None,
     global_profile_path: Path | None = None,
+    today: date | None = None,
 ) -> dict[str, Any]:
     """Read-only stage-0 probe for mode, creator profile, and reference breakdowns.
 
@@ -407,10 +486,12 @@ def probe_workspace(
             "source": str(local_profile_path),
             "summary": {
                 "channel_name": local_profile.get("channel_name", ""),
+                "creator_goal": local_profile.get("creator_goal", ""),
                 "niche": local_profile.get("niche", ""),
                 "language": local_profile.get("language", ""),
                 "default_aspect": local_profile.get("default_aspect", ""),
                 "default_style_preset": local_profile.get("default_style_preset", ""),
+                "character_mode": local_profile.get("character_mode", ""),
                 "default_characters": local_profile.get("default_characters", []),
                 "default_path": local_profile.get("default_path", "A"),
             },
@@ -435,10 +516,12 @@ def probe_workspace(
             "source": str(global_profile_path),
             "summary": {
                 "channel_name": global_profile.get("channel_name", ""),
+                "creator_goal": global_profile.get("creator_goal", ""),
                 "niche": global_profile.get("niche", ""),
                 "language": global_profile.get("language", ""),
                 "default_aspect": global_profile.get("default_aspect", ""),
                 "default_style_preset": global_profile.get("default_style_preset", ""),
+                "character_mode": global_profile.get("character_mode", ""),
                 "default_characters": global_profile.get("default_characters", []),
                 "default_path": global_profile.get("default_path", "A"),
             },
@@ -487,14 +570,17 @@ def probe_workspace(
                 )
 
     intake_size_mb = _dir_size_mb(data_root / "intake")
+    trend_bank = inspect_trend_bank(data_root, today=today)
     return {
         "mode": mode,
         "data_root": str(data_root),
         "creator_profile": creator_profile,
+        "trend_bank": trend_bank,
         "episodes_count": len(recent_episodes),
         "recent_episodes": recent_episodes,
         "projects": projects,
         "qa_rulebook_local": (data_root / "QA-RULEBOOK.local.md").is_file(),
+        "video_design_local": (data_root / "VIDEO-DESIGN.local.md").is_file(),
         "references": {
             "references_root": str(refs_dir),
             "ready_blueprints": ready_blueprints,
@@ -542,7 +628,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(
             f"Agikit Kreator ({ws_state['mode']}) | profile={ws_state['creator_profile']['status']} "
-            f"| plugin={plugin_state['status']} | blueprints={len(ws_state['references']['ready_blueprints'])}"
+            f"| trends={ws_state['trend_bank']['status']} | plugin={plugin_state['status']} "
+            f"| blueprints={len(ws_state['references']['ready_blueprints'])}"
         )
     return 0
 

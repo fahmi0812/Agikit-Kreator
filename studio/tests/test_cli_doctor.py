@@ -327,14 +327,63 @@ class TestCliAndDoctor(unittest.TestCase):
             self.assertEqual(len(p3["references"]["ready_blueprints"]), 1)
             self.assertEqual(len(p3["references"]["pending_references"]), 1)
 
-            # 4. Locked local profile wins
+            # 4. Locked local profile wins (with creator_goal & character_mode)
             (ws / "creator-profile.json").write_text(
-                json.dumps({"status": "locked", "channel_name": "LocalCh", "default_path": "B"}),
+                json.dumps(
+                    {
+                        "status": "locked",
+                        "channel_name": "LocalCh",
+                        "creator_goal": "affiliate_product",
+                        "character_mode": "none",
+                        "default_path": "B",
+                    }
+                ),
                 encoding="utf-8",
             )
             p4 = ke.probe_workspace(ws, global_profile_path=global_prof)
             self.assertEqual(p4["creator_profile"]["status"], "locked")
             self.assertEqual(p4["creator_profile"]["summary"]["channel_name"], "LocalCh")
+            self.assertEqual(p4["creator_profile"]["summary"]["creator_goal"], "affiliate_product")
+            self.assertEqual(p4["creator_profile"]["summary"]["character_mode"], "none")
+            self.assertEqual(p4["trend_bank"]["status"], "missing")
+            self.assertFalse(p4["video_design_local"])
+
+            (ws / "VIDEO-DESIGN.local.md").write_text("# Video Design System\n", encoding="utf-8")
+            p5 = ke.probe_workspace(ws, global_profile_path=global_prof)
+            self.assertTrue(p5["video_design_local"])
+
+    def test_trend_bank_30_day_freshness_probe(self) -> None:
+        from datetime import date
+
+        ke = doctor.kreator_env
+        ref_today = date(2026, 12, 10)
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+
+            # 1. Missing trend-bank.local.md
+            p_missing = ke.probe_workspace(ws, today=ref_today)
+            self.assertEqual(p_missing["trend_bank"]["status"], "missing")
+            self.assertEqual(p_missing["trend_bank"]["ttl_days"], 30)
+
+            # 2. Fresh (10 days old <= 30)
+            tb = ws / "trend-bank.local.md"
+            tb.write_text("---\nupdated_at: 2026-11-30\nttl_days: 30\n---\n# Trends\n", encoding="utf-8")
+            p_fresh = ke.probe_workspace(ws, today=ref_today)
+            self.assertEqual(p_fresh["trend_bank"]["status"], "fresh")
+            self.assertEqual(p_fresh["trend_bank"]["age_days"], 10)
+            self.assertEqual(p_fresh["trend_bank"]["updated_at"], "2026-11-30")
+
+            # 3. Stale (40 days old > 30)
+            tb.write_text("---\nupdated_at: 2026-10-31\nttl_days: 30\n---\n# Old Trends\n", encoding="utf-8")
+            p_stale = ke.probe_workspace(ws, today=ref_today)
+            self.assertEqual(p_stale["trend_bank"]["status"], "stale")
+            self.assertEqual(p_stale["trend_bank"]["age_days"], 40)
+
+            # 4. Template placeholder or malformed date -> stale
+            tb.write_text("---\nupdated_at: YYYY-MM-DD\nttl_days: 30\n---\n", encoding="utf-8")
+            p_bad = ke.probe_workspace(ws, today=ref_today)
+            self.assertEqual(p_bad["trend_bank"]["status"], "stale")
+            self.assertIsNone(p_bad["trend_bank"]["updated_at"])
 
     def test_install_exit_code_and_no_silent_downgrade(self) -> None:
         import importlib.util
@@ -392,9 +441,16 @@ class TestCliAndDoctor(unittest.TestCase):
         for item in plugin_root.rglob("*"):
             self.assertFalse(item.is_symlink(), f"Unexpected symlink in plugin bundle: {item}")
 
+        # Verify beginner starter-packs reference, trend-bank & video-design templates exist
+        refs_dir = plugin_root / "skills" / "agikit-kreator" / "references"
+        self.assertTrue((refs_dir / "starter-packs.md").is_file())
+        self.assertTrue((plugin_root / "templates" / "trend-bank.template.md").is_file())
+        self.assertTrue((plugin_root / "templates" / "VIDEO-DESIGN.template.md").is_file())
+
         # Verify relative markdown links resolve cleanly
         link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-        for doc_path in (repo_root / "README.md", agents_path, skill_path):
+        docs_to_check = [repo_root / "README.md", agents_path, skill_path, *sorted(refs_dir.glob("*.md"))]
+        for doc_path in docs_to_check:
             text = doc_path.read_text(encoding="utf-8")
             for target in link_re.findall(text):
                 if target.startswith(("http://", "https://", "mailto:", "customization://", "#")):

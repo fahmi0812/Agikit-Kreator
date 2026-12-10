@@ -1,8 +1,8 @@
 {
   "name": "agikit-kreator",
   "displayName": "Agikit Kreator",
-  "version": "1.2.0",
-  "description": "Guided cross-OS AI creative production studio (/agikit-kreator): Auto-detect creator profile, Anti-Slop story craft, Nano Banana 3 visual anchors, Google Flow Video & Music browser direction, 0-credit Code Animation, auto-folder reference breakdown, and 6-platform Humanized Distribution Pack.",
+  "version": "1.3.0",
+  "description": "Guided cross-OS AI creative production studio (/agikit-kreator): Beginner Starter Packs & 30-day trend bank, auto-detect creator profile, Anti-Slop story craft, Nano Banana 3 visual anchors, Google Flow Video & Music browser direction, 0-credit Code Animation, auto-folder reference breakdown, and 6-platform Humanized Distribution Pack.",
   "author": {
     "name": "fahmi0812",
     "url": "https://github.com/fahmi0812"
@@ -14,8 +14,9 @@
   },
   "logo": "assets/logo.png",
   "suggestedPrompts": [
+    "/agikit-kreator saya pemula, bantu pilih Starter Pack dan buat episode pertama",
     "/agikit-kreator mulai produksi video sinematik di Google Flow",
     "/agikit-kreator buat animasi kode 0-kredit (stickman / explainer)",
-    "/agikit-kreator lanjutkan episode, perbaiki 1 shot, atau buat paket distribusi"
+    "/agikit-kreator refresh trend bank 30 hari terakhir atau lanjutkan episode"
   ]
 }

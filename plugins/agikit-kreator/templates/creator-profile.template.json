@@ -1,14 +1,17 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "status": "draft",
   "channel_name": "",
+  "creator_goal": "",
   "niche": "",
   "language": "id",
   "default_aspect": "9:16",
   "default_style_preset": "cyber-forensics",
+  "character_mode": "preset",
   "default_characters": [
     "char-host-analyst"
   ],
+  "custom_character_brief": "",
   "default_path": "A",
   "target_platforms": [
     "yt_shorts",

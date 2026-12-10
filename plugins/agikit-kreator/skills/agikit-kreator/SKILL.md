@@ -1,10 +1,11 @@
 ---
 name: agikit-kreator
 description: >-
-  Guided cross-OS AI creative production studio (/agikit-kreator): Auto-detect
-  creator profile, Anti-Slop story craft, Nano Banana 3 visual anchors, Google
-  Flow Video & Music browser direction, 0-credit Code Animation, auto-folder
-  reference breakdown, and 6-platform Humanized Distribution Pack.
+  Guided cross-OS AI creative production studio (/agikit-kreator): Beginner
+  Starter Packs & 30-day trend bank, auto-detect creator profile, Anti-Slop
+  story craft, Nano Banana 3 visual anchors, Google Flow Video & Music browser
+  direction, 0-credit Code Animation, auto-folder reference breakdown, and
+  6-platform Humanized Distribution Pack.
 ---
 
 # Agikit Kreator (`/agikit-kreator` — Guided Director Mode)
@@ -29,9 +30,9 @@ Mode produksi terarah **1 Otak Cerita + 2 Jalur Aktif** (Linux, macOS, Windows, 
 2. **Mode Standalone Anywhere** *(workspace lain tanpa `studio/`)*:
    - Jalankan `python3 '<plugin_root>/scripts/kreator_env.py' --probe --fix --json` untuk cek OS/plugin & memulihkan `episodes/` + `CONTENT-BANK.csv` dari `<plugin_root>/templates/`.
    - Baca `<plugin_root>/templates/QA-RULEBOOK.default.md` (+ `QA-RULEBOOK.local.md` jika ada).
-3. **Auto-Detect Profil Kreator (Zero Re-Setup):** Periksa `workspace_state.creator_profile`:
-   - `locked` atau `inferred_from_episodes` → **skip setup**, tampilkan ringkasan 1 baris (profil/episode terakhir + `ready_blueprints` jika ada), langsung masuk **Stage 1**.
-   - `missing` atau `global_available` *(Standalone)* → baca [./references/creator-onboarding.md](./references/creator-onboarding.md) sebelum Stage 1.
+3. **Auto-Detect Profil Kreator & Trend Bank 30 Hari:** Periksa `workspace_state.creator_profile` & `workspace_state.trend_bank`:
+   - `locked` atau `inferred_from_episodes` → **skip setup**, tampilkan ringkasan 1 baris (profil/episode terakhir, `ready_blueprints`, & pengingat singkat bila `trend_bank.status == "stale"` >30 hari), langsung masuk **Stage 1**.
+   - `missing` atau `global_available` *(Standalone)* → baca [./references/creator-onboarding.md](./references/creator-onboarding.md) (menyediakan **Bank Starter Pack + Kompas Pemula 3 Pertanyaan** untuk yang belum punya arah/karakter).
 
 ---
 
@@ -41,7 +42,8 @@ Gunakan `ask_question` (1 pertanyaan tunggal) untuk memilih mode aktif:
 - `Jalur B — Animasi Kode 0-Kredit (Stickman Viral / Explainer / Motion Graphic)`
 - `Lanjutkan Episode / Perbaiki 1 Shot (The Fixer)`
 - `Bedah Referensi Video Lokal (Auto-Folder <ROOT>/intake/references/)`
-- *(Opsional jika profil sudah terkunci)* `Ubah Profil Kreator / Tambah Series` → baca [./references/creator-onboarding.md](./references/creator-onboarding.md)
+- `Refresh Trend Bank 30 Hari Terakhir (Pola Segar Niche + Pemenang Channel)` → baca [./references/starter-packs.md](./references/starter-packs.md)
+- *(Opsional jika profil sudah terkunci)* `Ubah Profil Kreator / Starter Pack / Tambah Series` → baca [./references/creator-onboarding.md](./references/creator-onboarding.md)
 
 - **Lanjutkan / Fix 1 Shot:** baca episode (`uv run studio list --json` atau scan `<ROOT>/episodes/`), pilih `ep_id`, lompat ke Stage 3/4 untuk `SXX` target.
 - **Bedah Referensi Video Lokal** *(atau jika user mengirim video referensi di chat / menaruhnya di `<ROOT>/intake/references/`)*: baca [./references/reference-breakdown.md](./references/reference-breakdown.md).
@@ -49,7 +51,7 @@ Gunakan `ask_question` (1 pertanyaan tunggal) untuk memilih mode aktif:
 ---
 
 ## Stage 2 — Otak Cerita Anti-Slop & Gate 1 (0 Kredit)
-1. Baca [./references/story-and-visual-craft.md](./references/story-and-visual-craft.md). Jika `ready_blueprints` ditemukan di `<ROOT>/intake/references/*/breakdown.md`, tawarkan untuk dipakai sebagai acuan ritme/pacing.
+1. Baca [./references/story-and-visual-craft.md](./references/story-and-visual-craft.md) (dan [./references/starter-packs.md](./references/starter-packs.md) untuk peran funnel `TOF/MOF/BOF`, Remix Matrix anti-boring, & `<ROOT>/trend-bank.local.md` bila `fresh` ≤30 hari; warisi `<ROOT>/VIDEO-DESIGN.local.md` bila ada). Jika `ready_blueprints` ditemukan di `<ROOT>/intake/references/*/breakdown.md`, tawarkan sebagai acuan ritme/pacing atau sintesis menjadi `VIDEO-DESIGN.local.md`.
 2. Jika Series/Movie, buat atau baca `<ROOT>/projects/<slug>/BIBLE.md` untuk mengunci karakter & `carryover_state`.
 3. Jalankan 1 putaran **Socratic Ideation** + tawarkan **3–5 opsi Hook Room** sebelum menulis naskah final.
 4. Full Studio: buat episode via `uv run studio new ...` lalu ekspor `uv run studio export '<ep_id>' --json` *(Standalone: tulis `<ROOT>/episodes/<ep_id>/episode.json` & `prompts.md`)*.
@@ -75,4 +77,4 @@ Gunakan `ask_question` (1 pertanyaan tunggal) untuk memilih mode aktif:
 **Hanya dijalankan setelah Gate 3 menyetujui `renders/final.mp4`** atau saat user meminta paket distribusi:
 1. Baca [./references/stage-5-distribution-affiliate.md](./references/stage-5-distribution-affiliate.md).
 2. Jalankan cek pra-publish (`ffprobe`, 0 watermark, safe-zone keranjang, anti-overclaim) + `humanizer-id`/`humanizer-en`.
-3. Tulis `<ROOT>/episodes/<ep_id>/publish_pack.md` untuk 6 platform (**Draft-Only / Human Final Click**) lalu perbarui `<ROOT>/CONTENT-BANK.csv`.
+3. Tulis `<ROOT>/episodes/<ep_id>/publish_pack.md` untuk 6 platform (**Draft-Only / Human Final Click**), perbarui `<ROOT>/CONTENT-BANK.csv`, dan *(opsional setelah ≥3–5 episode)* jalankan **Comment-to-Product Loop** untuk produk digital *platform-agnostic*.

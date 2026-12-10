@@ -4,9 +4,9 @@ Plugin resmi Antigravity untuk **[Agikit Kreator](https://github.com/fahmi0812/A
 
 ## Fitur & Dual-Mode
 1. **Mode Full Studio:** Otomatis terhubung ke `studio/` CLI (`uv run studio ...`, 8 preset, validasi JSON Schema, offline `prompts.html`, `doctor --fix`).
-2. **Mode Standalone Anywhere:** Tetap berjalan penuh di folder kosong atau mesin mana saja menggunakan template bawaan di `./templates/` (`QA-RULEBOOK.default.md` & `CONTENT-BANK.template.csv`).
+2. **Mode Standalone Anywhere:** Tetap berjalan penuh di folder kosong atau mesin mana saja menggunakan template bawaan di `./templates/` (`QA-RULEBOOK.default.md`, `CONTENT-BANK.template.csv`, `creator-profile.template.json`, `trend-bank.template.md`, & `VIDEO-DESIGN.template.md`).
 3. **Alur 5 Tahap:**
-   - **Stage 0–2:** Auto-detect OS + self-heal, Anti-Slop Socratic ideation, Hook Room (3s Mute-Test + Loop-First Ending), 5-Block Formula + Kamus Kamera, & `BIBLE.md`.
+   - **Stage 0–2:** Auto-detect OS + self-heal, Bank Starter Pack & Kompas Pemula 3 Pertanyaan, 3-Tier Funnel (`TOF/MOF/BOF`), 30-Day Local Trend Bank + Remix Matrix anti-boring, Multi-Reference `VIDEO-DESIGN.local.md`, Anti-Slop Socratic ideation, Hook Room (3s Mute-Test + Loop-First Ending), 5-Block Formula + Kamus Kamera, & `BIBLE.md`.
    - **Stage 3 — Jalur A:** Google Flow Video (`Veo 3.1` & `Gemini Omni 1.2 Flash`) + `Flow Music (Lyria)` + `S00`/`SNN_anchor.png` Gate + VO-first `ffmpeg`.
    - **Stage 3 — Jalur B:** Animasi Kode 0-Kredit (`window.renderAt` + `ffmpeg image2pipe` / Remotion).
    - **Stage 4–5:** Contact sheet 12-frame, *The Fixer*, *Humanize Pass*, verifikasi video pra-publish, 6-platform `publish_pack.md`, & `CONTENT-BANK.csv`.

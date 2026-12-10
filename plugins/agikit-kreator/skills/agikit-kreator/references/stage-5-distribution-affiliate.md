@@ -51,4 +51,12 @@ Ambil nama produk/SKU & link dari `studio/CONTENT-BANK.csv`, lalu isi **6 blok t
 
 ## 5. Update Master Bank (`studio/CONTENT-BANK.csv`)
 1. Catat atau perbarui baris episode di `studio/CONTENT-BANK.csv` (`ep_id`, `created_date`, `title`, `format`, `path_mode`, `hook_3s`, `affiliate_product`, `affiliate_link`, `status`: `idea|draft|rendered|published`, dan URL per platform).
-2. Setelah tayang (audit 48 jam), isi 4 metrik retensi (`engaged_views`, `stayed_watch_pct`, `apv_pct`, `notes`) sesuai disiplin **Ship-First SOP (3–5 episode)** di `studio/BRAND-BIBLE.md` — catat **detik persis drop-off kurva retensi** dan hasil **uji A/B 2 slot jam UTC (1 minggu)** di kolom `notes`.
+2. Setelah tayang (audit 48 jam), isi 4 metrik retensi (`engaged_views`, `stayed_watch_pct`, `apv_pct`, `notes`) sesuai disiplin **Ship-First SOP (3–5 episode)** di `studio/BRAND-BIBLE.md` — catat **peran funnel (`TOF`/`MOF`/`BOF`), Saves/Shares/Comments, detik persis drop-off kurva retensi, pertanyaan berulang di komentar**, dan hasil **uji A/B 2 slot jam UTC (1 minggu)** di kolom `notes`.
+
+---
+
+## 6. Audience Comment-to-Product Loop (Produk Digital *Platform-Agnostic*, Opsional Fase 2)
+Gunakan alur ini **hanya setelah ≥3–5 episode tayang** dan mulai ada sinyal interaksi nyata — **dilarang** mengarang ebook AI generik sebelum memvalidasi kebutuhan audiens:
+1. **Kumpulkan Sinyal Permintaan Tanpa Scraper:** Kreator menyalin-tempel **10–20 komentar/DM teratas** (dilarang memasang scraper otomatis pihak ketiga/Apify) dari episode dengan **Saves & Comments** tertinggi di `CONTENT-BANK.csv`, lalu catat pola masalah berulang di `<ROOT>/trend-bank.local.md` (*Audience Demand*).
+2. **Validasi 1 Produk Bernilai Nyata:** Jika 1 masalah muncul berulang di ≥3 video/komentar, rancang 1 produk digital downloadable yang konkret & langsung terpakai (*planner, template spreadsheet, checklist SOP, toolkit, atau panduan terstruktur* — bukan teks generik bertele-tele).
+3. **Susun Aset & Jual Bebas Vendor (*No Lock-In*):** Susun dokumen/template nyata secara lokal (dapat memanfaatkan skill **`genoffice`** untuk PDF/DOCX/XLSX/PPTX) + tulis halaman penawaran & bio link ter-*humanize*, lalu unggah manual ke toko digital pilihan kreator (**Lynk.id, Mayar, Gumroad, Polar.sh, Utas, Stan Store, atau Pocketsflow** — tetap **Draft-Only / Human Final Click**).
