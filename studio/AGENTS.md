@@ -5,11 +5,13 @@ Zona produksi ramping untuk menyusun cerita video, mengunci konsistensi lewat **
 ## Wajib Dibaca Sebelum Bekerja
 - [../AGENTS.md](../AGENTS.md) — Aturan universal sesi (wajib jalankan `uv run studio doctor --json` di awal sesi).
 - [SETUP-CHECKLIST.md](./SETUP-CHECKLIST.md) — Panduan opsional mengaktifkan `google-genai` dan `GEMINI_API_KEY` untuk `draft-ai`.
-- [BRAND-BIBLE.md](./BRAND-BIBLE.md) — Identitas channel dan garis merah kebijakan konten.
+- [BRAND-BIBLE.md](./BRAND-BIBLE.md) — Identitas channel, metrik audit retensi, dan garis merah kebijakan konten.
+- [QA-RULEBOOK.md](./QA-RULEBOOK.md) — Aturan QA visual lintas jalur (`QA-01..QA-13`).
+- [CONTENT-BANK.csv](./CONTENT-BANK.csv) — Master Content Bank (ide, SKU/link affiliate, status 6 platform, & retensi).
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Arsitektur v3 Lean, skema `episode.json`, dan kontrak kompilasi prompt.
 
 ## Perintah CLI Inti (`cd studio && uv run studio <cmd>`)
-- `uv run studio doctor [--json] [--strict]` — verifikasi `python_3_12`, `uv`, `studio_presets`, `studio_episodes`, `schema_episode`, serta status opsional Gemini.
+- `uv run studio doctor [--json] [--fix] [--strict]` — verifikasi `python_3_12`, `uv`, `studio_presets`, `studio_episodes`, `schema_episode`, serta item opsional (`google_genai`, `GEMINI_API_KEY`, `ffmpeg_bin`, `plugin_installed`); gunakan `--fix` untuk *self-heal* direktori & sinkronisasi plugin lintas OS.
 - `uv run studio presets [--kind style|character] [--json]` — tampilkan preset gaya & karakter.
 - `uv run studio new --id <ep_id> --title "..." --style cyber-forensics --aspect 16:9` — buat episode baru.
 - `uv run studio list [--json]` / `uv run studio show <ep_id> [--json]` — lihat daftar atau detail episode.

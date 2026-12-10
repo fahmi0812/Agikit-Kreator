@@ -38,4 +38,5 @@ uv run studio doctor --json
 uv run studio presets --json
 ```
 - `uv run studio doctor --json` akan keluar dengan `exit 0` selama seluruh item `REQUIRED` berstatus `OK`.
-- Tambahkan `--strict` (`uv run studio doctor --strict`) jika ingin memastikan item `OPTIONAL` (`google_genai` & `GEMINI_API_KEY`) juga siap.
+- Jalankan `cd studio && uv run studio doctor --fix --json` (atau `python3 scripts/install.py --fix --json` dari root repo; `py -3 scripts/install.py --fix --json` di Windows) untuk *self-heal* direktori produksi, `CONTENT-BANK.csv`, serta sinkronisasi plugin `/agikit-kreator`.
+- Tambahkan `--strict` (`uv run studio doctor --strict`) jika ingin memastikan seluruh item `OPTIONAL` (`google_genai`, `GEMINI_API_KEY`, `ffmpeg_bin`, dan `plugin_installed`) juga berstatus `OK`.

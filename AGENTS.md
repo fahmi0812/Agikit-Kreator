@@ -37,7 +37,6 @@ cd studio && uv run studio doctor --json
 - **`studio/schemas/episode_state.schema.json`** — Kontrak JSON Schema Draft 2020-12 untuk `episode.json` (divalidasi stdlib lewat `validate_episode`).
 - **`scripts/install.py`** — Auto-installer & *self-healer* lintas OS (Linux/macOS/Windows/WSL2) berbasis Python stdlib murni.
 - **`plugins/agikit-kreator/`** — Source plugin Antigravity (`/agikit-kreator`) yang disinkronkan bersih (*clean copy*, tanpa symlink) ke `~/.gemini/config/plugins/agikit-kreator/`.
-- **`archive/`** — Arsip riset lokal (*gitignored*, *read-only reference*).
 
 ---
 

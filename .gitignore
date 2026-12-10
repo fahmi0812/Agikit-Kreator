@@ -9,8 +9,7 @@ Kredensial/
 credentials.json
 .cloak-profiles/
 
-# Local-only workspace, v1/v2 archive (72MB), & agent scratch
-archive/
+# Local-only agent scratch & temporary files
 .agikit/
 .tmp/
 resume.md
@@ -26,7 +25,6 @@ studio/.venv/
 studio/*.egg-info/
 studio/tmp/
 studio/intake/
-studio/Logo/
 
 # Personal episodes, project bibles, & heavy media renders
 studio/episodes/*

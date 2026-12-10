@@ -33,6 +33,7 @@
 - **Aturan Anti-Slop & Konsistensi Visual v3:**
   - **Reference Sheet #00 Wajib Pertama:** Generate **S00 (Reference Sheet #00)** terlebih dahulu dan lampirkan terus sebagai acuan konsistensi karakter serta latar saat men-generate `S01..SNN`.
   - **Preset Gaya & Karakter Konsisten:** Gunakan salah satu dari 5 preset gaya visual (`cyber-forensics`, `chalk-doodle`, `paper-comic`, `retro-console`, `line-diagram`) dan preset karakter tetap (`char-host-analyst`, `char-ai-bot`, `char-storybook-hero`) dengan aspect ratio eksplisit (`16:9` atau `9:16`).
+  - **Kunci 1–2 Karakter Tetap & Anti-Redesign:** Pilih 1–2 karakter berulang (mis. duo `char-host-analyst` + `char-ai-bot`) untuk membangun kedekatan lintas episode, dan **jangan me-redesign karakter** yang sudah mencetak traksi.
   - **Visual Grammar & Komposisi Adegan:** Setiap adegan berfokus pada satu aksi/konsep visual yang jelas (`S01` bertipe `hook`, adegan tengah bertipe `spotlight`/`diagram`/`compare`/`timeline`, ditutup `takeaway`). Hindari HUD sudut yang ramai, counter statis, layout slide deck polos, dan teks kecil yang sulit dibaca.
   - **Sanitasi Aman Merek & Kebijakan:** Seluruh prompt ekspor wajib melewati `sanitize_prompt()` (bebas merek berhak cipta dan pemicu kebijakan).
   - Maksimal 1 aksen warna dominan per adegan; jaga keterbacaan elemen visual utama pada frame `16:9` maupun `9:16`.
@@ -64,3 +65,6 @@
   4. **3-Second Drop-Off:** bila jatuh tajam, evaluasi `S01` (*mute-test*) dan pastikan `0.0–1.0s` bebas SFX keras.
 - **Keaslian Audio & Proteksi Monetisasi YPP 2025–2026:** 100% visual orisinal + **suara manusia sendiri** (atau VO komersial berbayar) + **Flow Music (Lyria)** agar porsi Creator Pool tetap **100%**; dilarang *scraping* klip pihak ketiga (*SaveTT*), kloning template massal, atau membakar lagu pop *sped-up* bajakan.
 - **Disiplin *Ship-First SOP*:** Rilis dan sempurnakan **3–5 episode v3.0 nyata di Channel #1** hingga retensi stabil sebelum menambah otomatisasi baru, merekrut editor, atau membuka Channel #2.
+- **Audit 48 Jam:** Buka kurva retensi 48 jam setelah tayang dan catat **detik persis tebing drop-off** ke kolom `notes` `studio/CONTENT-BANK.csv`.
+- **Aturan Anti-Hapus:** **Dilarang menghapus dan mengunggah ulang Shorts yang stagnan** (~1–2K views) — memicu filter duplikat dan menghilangkan efek tarik katalog saat Short berikutnya meledak.
+- **Disiplin *Power-Law* & *Pin Hit → Part 2*:** Bandingkan performa terhadap median channel sendiri (1 hit biasanya menyumbang >45% total views); begitu 1 episode menembus baseline, **sematkan (*Pin*)** dan segera produksi **Part 2**.

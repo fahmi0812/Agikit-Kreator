@@ -8,11 +8,18 @@ Referensi ini dipakai bersama di **Stage 2** sebelum membakar kredit gambar atau
 Jangan langsung menyuruh AI mengarang skrip penuh yang generik. Gunakan urutan ini:
 0. **Outlier-vs-Flop Contrast (~5 menit, opsional):** Bandingkan 1 video *outlier* vs 1 video *flop* di niche target untuk membedah pola rasa penasaran & sudut pandang; boleh memakai NotebookLM gratis (`$0`, maks 50 sumber transkrip) khusus analisis hook & reset perhatian verbal (dilarang keras kloning transkrip/template massal), padukan dengan `12-Frame Breakdown` untuk ritme visual, dan tetap wajib 2–3 sumber primer terverifikasi sesuai `BRAND-BIBLE.md`.
 1. **Socratic Sparring:** Ajukan 2–3 pertanyaan tajam ke user tentang konflik utama, target audiens, dan *payoff* akhir sebelum membuat struktur adegan.
+   - **Filter 3 Pertanyaan (khusus episode produk/affiliate):** (1) bisa didemo bekerja dalam `≤10` detik? (2) target *Searchers* (`YouTube`/`Pinterest`/`Etsy`) atau *Stumblers* (`Reels`/`Shorts`/`Threads`)? (3) bisa diperluas menjadi seri `v2–v30`?
 2. **Hook Room (3–5 Opsi):** Buat 3–5 variasi hook 2 detik pertama (*curiosity gap*, *contrarian claim*, *visual shock*, *abstract personification* ala `Talent vs Money vs Hard Work vs Luck`).
+   - **Larang *Lead-In* Produk/Logo (`0–2s`) & *Authority Shortcut*:** jangan buka dengan foto/logo produk karena penonton langsung melabeli sebagai iklan lalu *swipe*; gunakan frame 1 untuk orientasi instan (*siapa / di mana / anomali apa*) tanpa basa-basi.
    - **3-Second Mute-Test (`QA-11`):** `S01` (0–3s) wajib memicu ketegangan atau rasa ingin tahu secara visual meski ditonton tanpa suara (hindari slide teks statis).
    - **Loop-First Ending (khusus Shorts `9:16` 15–35s):** Hilangkan CTA penutup (*like & subscribe*) dan sambungkan kalimat terakhir kembali ke `S01` untuk mendorong APV >100%.
 3. **Draft Terstruktur ke `episode.json`:** Isi `narration`, `visual_prompt`, dan `camera_notes` sesuai pacing (`125` WPM ringkas, `150` WPM sedang, `175` WPM padat).
-4. **First-Time Reader Audit:** Periksa setiap scene sebelum Gate 1 — potong kalimat filler, pastikan visual dan narasi tidak mengulang hal yang sama secara kaku.
+   - **Konektor Kausal `TAPI / MAKA` (*BUT / THEREFORE*) & Batas Beat:** sambungkan tiap scene lewat konflik/akibat (dilarang kronologis datar *"lalu... kemudian..."*), jangan memutus rantai `setup → trigger → reaction` di tengah, dan pastikan `durasi ≥ VO + 1–2s` agar reaksi visual tidak tercekik.
+   - **Kata Konkret (*Uji Tutup Mata*) & *Means-End Framing*:** setiap kalimat narasi harus bisa langsung terbayang secara visual saat mata ditutup, dan arahkan sudut pandang pada dampak nyata di hidup penonton (waktu, risiko, stres, disiplin), bukan daftar fitur kering.
+4. **First-Time Reader Audit (sebelum Gate 1):** Potong kalimat filler, pastikan visual dan narasi tidak mengulang hal yang sama secara kaku, lalu loloskan 3 uji cepat:
+   - **Uji *Chekhov's Gun*:** tiap detail/properti yang disorot wajib punya *payoff*; potong scene yang tidak memberi info atau tensi baru.
+   - **Uji *Retellability* 1 Kalimat:** inti cerita harus mudah diceritakan ulang penonton ke temannya dalam 1 kalimat tajam.
+   - **Uji *Replaceability*:** jika video bisa diunggah di channel orang lain tanpa ada yang sadar, sudut pandangnya masih terlalu generik — revisi.
 
 ---
 
@@ -59,6 +66,14 @@ Patuhi 4 aturan sinematografi ini pada setiap klip:
 | **Aerial Dive / Speed-Ramp** | Pembuka skala besar ke subjek | `aerial dive ramping speed onto [subject]` | Ruang tertutup kecil |
 | **Match-Cut / Loop-Back Pull** | Menutup Shorts kembali ke `S01` | `pull back through frame occlusion matching S01 start` | Video ber-CTA statis di akhir |
 
+**Static Framing, Angle, Gaze, Lighting & Pose Quick-Tokens (untuk `SNN_anchor.png` / Block 1):**
+- **Aturan Anti-Monotoni 3-Beat:** Variasikan framing, sudut, dan cahaya tiap beat berurutan — dilarang mengulang pose berdiri *eye-level* yang sama 3 kali berturut-turut.
+- *Distance:* `extreme close-up · close-up · upper body · cowboy shot · full body · wide shot`
+- *Angle:* `eye-level · from below (low-angle) · from above (high-angle) · dutch angle · POV`
+- *Direction/Gaze:* `front view · side profile · from behind · looking at viewer · looking back · looking up`
+- *Lighting:* `rim light · backlighting · window light · chiaroscuro · soft lighting · sunset`
+- *Pose/Lens:* `contrapposto · leaning forward · arms up · head rest · foreshortening · fisheye`
+
 ---
 
 ## 4. Nano Banana 3 & Aturan Fisika Visual (`QA-01..QA-06, QA-12`)
@@ -66,6 +81,7 @@ Patuhi 4 aturan sinematografi ini pada setiap klip:
   - `S00` adalah *Master Identity Turnaround* (multi-sudut) → dipakai untuk menjaga konsistensi karakter saat membuat gambar, atau *Ingredients* mode, **BUKAN** Start Frame video *Frames-to-Video (I2V)*.
   - Untuk setiap shot `I2V`, buat **`SNN_anchor.png`** full-frame tunggal (`anchors/SNN_anchor.png`) sebelum membuka Google Flow.
 - **Kapabilitas Native NB3 di Google Flow:** Mendukung hingga **14 gambar referensi** (maks 10 objek/produk + 4 karakter/gaya), **Editable Layer Decomposition** (memecah karakter/properti/latar untuk perbaikan bedah *The Fixer* tanpa reroll seluruh anchor), dan **Live Editable SVG Export** (`<text>`/`<g>` vektor bersih untuk langsung dipakai di **Jalur B**).
+- **Tips NB3 *Pose-Transfer* & Spec `S00_master.png` Series:** Untuk pose aksi yang membandel, unggah `S00` + sketsa/foto pose acuan ke NB3 dan tutup prompt dengan kalimat pengunci `QA-06`. Khusus **Series**, kemas `S00_master.png` berisi **3-view turnaround + 4–6 ekspresi kunci + 2–4 prop ikonik + 4–5 swatch warna HEX dilukis langsung di kanvas** agar pigmen tidak *drift* (hindari >15 panel kecil agar detail wajah tetap tajam; tetap patuh `QA-01` dilarang I2V langsung).
 - **Explicit Absence Lock (`QA-12`):** Pada kartu karakter `S00` / `BIBLE.md`, kunci juga atribut yang **tidak ada** (`no glasses, no hat, no handheld props`) agar model tidak mengarang aksesori.
 - **Trik Latar `#CFD5DF` (`QA-03`):** Saat butuh cutout/stiker/layer transparan (atau latar gelap), hindari `#FFFFFF` agar sclera mata, gigi, dan highlight tidak terpotong; pakai solid cool-slate `#CFD5DF`.
 - **Kalimat Pengunci Edit (`QA-06`):** Setiap edit gambar diakhiri: `Keep [subject/face/wardrobe/lighting] unchanged. Change nothing else.`
@@ -85,10 +101,10 @@ Khusus **Series / Episodik** atau **Movie (Multi-Act/Chapter)**, buat `studio/pr
 # Project Bible — <Judul Series/Movie>
 - **Format:** Series | Movie (Multi-Act)
 - **Style Preset & Aspect:** `<preset_id>` · `<16:9|9:16>`
-- **Master Identity Ref:** `studio/projects/<slug>/S00_master.png`
+- **Master Identity Ref:** `studio/projects/<slug>/S00_master.png` *(3-view + 4–6 ekspresi + 2–4 prop + 4–5 swatch HEX di kanvas)*
 
 ## Karakter Tetap
-- **<Nama> (`<id>`):** Deskripsi fisik, pakaian, palet warna HEX konsisten.
+- **<Nama> (`<id>`):** Deskripsi fisik (termasuk rambut/siluet), pakaian, palet warna HEX konsisten sesuai swatch di `S00_master.png`.
 - **Absence Lock:** no glasses, no hat, no extra handheld props
 
 ## Aturan Dunia & Visual

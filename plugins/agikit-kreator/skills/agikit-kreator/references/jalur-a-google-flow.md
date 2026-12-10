@@ -9,6 +9,10 @@ Sebelum membuka Google Flow, tandai setiap scene di blueprint:
 - **`static_4k` (0 kredit video):** Opening title card, infografik, diagram, atau final KV end-card → generate gambar via `image-generator` saja atau animasikan ringan via `ffmpeg` (ken burns/fade), **jangan** bakar kredit Veo.
 - **Video Clip `x1` (low-risk):** Fluida tunggal, gerakan kamera lambat, objek stabil (`T2V` atau `I2V` dengan `SNN_anchor.png`).
 - **Video Clip `x3` (high-risk):** Interaksi tangan bersarung, memotong makanan, transisi morphing kompleks, ekspresi karakter ketat.
+- **Arbitrase Kredit Google Flow Pro:**
+  - Habiskan lebih dulu **50 kredit gratis harian** (*non-rollover*, cukup untuk 2 klip 8s `720p` = 48 cr/hari) sebelum menyentuh kuota `1.000/bln`.
+  - Untuk **Omni 1.2 Flash**, draf di **`360p` (1 cr/dtk)** lalu gunakan **Upscale `1080p`** (**0 cr untuk ≤10 dtk, +1 cr/dtk selebihnya = +5 cr untuk 15 dtk**) daripada langsung *generate* `720p` (3 cr/dtk).
+  - Paket Google AI Pro juga menyertakan kredit Developer Program **\$10/bln** (klaim di AI Studio) bila memakai Gemini API (`gemini-omni-1.2-flash`).
 
 ---
 
@@ -31,8 +35,13 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
    - Untuk mengunggah gambar anchor ke Flow, salin `anchors/SNN_anchor.png` ke `<Artifact Directory>/browser_sandbox/uploads/<filename>` dan kirim nama file tunggal `<filename>` ke prompt `browser` subagent (ingat `uploads/` terhapus otomatis saat lintas domain atau turn selesai).
    - Jangan simpan screenshot akun/billing/login pribadi ke dalam folder workspace.
 3. **Disposable Single-Shot Loop (Anti Double-Spend):**
-   - Eksekusi **1 shot per konfirmasi** (atau mini-batch eksplisit yang batas maksimal kredit/klipnya sudah disetujui user di Gate 1/2).
-   - **Aturan Prompt I2V Anchor-Delta (`QA-13`):** Saat memakai *Frames-to-Video (I2V)* dengan `SNN_anchor.png`, masukkan **hanya perubahan gerak/transisi** (`visual_prompt` aksi + `camera_notes` + foley suffix) — **jangan** ulang deskripsi tekstur statis yang sudah ada di gambar anchor dan **jangan** tempel boilerplate `"Reference Sheet #00"` (tetap biarkan `prompts.html` hasil `studio export` utuh sebagai fallback manual T2V/*Ingredients*).
+   - Eksekusi **1 shot per konfirmasi** (atau mini-batch eksplisit yang batas maksimal kredit/klipnya sudah disetujui user di Gate 1/2). Untuk proyek **`>12` scene**, terapkan **Act-1 Pilot Gate**: selesaikan dan loloskan Gate 3 untuk Act 1 end-to-end beserta laporan bakar kredit sebelum *batch* Act 2–N.
+   - **Aturan Prompt I2V Anchor-Delta (`QA-13`) & Mode *First + Last Keyframe*:** Saat memakai *Frames-to-Video (I2V)* dengan `SNN_anchor.png`, masukkan **hanya perubahan gerak/transisi** (`visual_prompt` aksi + `camera_notes` + foley suffix) — **jangan** ulang deskripsi tekstur statis yang sudah ada di gambar anchor dan **jangan** tempel boilerplate `"Reference Sheet #00"` (tetap biarkan `prompts.html` hasil `studio export` utuh sebagai fallback manual T2V/*Ingredients*). Bila butuh transisi atau *reveal* terkontrol, aktifkan mode opsional **First + Last Keyframe** (`SNN_anchor.png` → `SNN_end.png`).
+   - **Gotcha Operasional Flow & Gemini Omni 1.2 Flash:**
+     - Cek bilah bawah durasi (`8s`/`15s`) dan laporkan estimasi biaya + sisa kredit ke user sebelum klik *Generate* (menu `+` Flow sering kembali ke gambar *Recent* sehingga video ref terlepas).
+     - Saat menyertakan *video reference*, lampirkan **hanya gambar karakter tunggal** (sheet komposit multi-karakter mengunci kamera frontal). Pada adegan multi-karakter, ikat identitas via **ciri pakaian/visual** (bukan posisi kiri/kanan) dan tulis prompt ringkas (hindari dinding larangan `MUST/FORBID` berlebihan yang memicu gagal validasi).
+     - Bila memakai Gemini Omni API: paksa `360p` dulu (default `720p` boros), pastikan durasi ref video `≥ target + 0.1–0.2s`, dan strip track audio via `ffmpeg` bila ditolak lalu *remux* setelah selesai.
+     - **Batasan Keamanan:** Dilarang memakai wrapper tidak resmi yang melakukan *minting/bypass* reCAPTCHA (`gflow-cli`) atau mengubah footage berhak cipta/orang nyata menjadi *depth-map* untuk mengakali moderasi.
    - **Mitigasi *Face-Block* Flow & Fallback Native `Gemini Omni 1.2 Flash`:** Google Flow I2V sering memblokir upload wajah manusia fotorealistis → utamakan preset bergaya (`cyber-forensics`, `paper-comic`, `chalk-doodle`) atau mode *Ingredients-to-Video*. Untuk klip hingga **15 detik**, draft cepat `360p`/`720p` → upscale `1080p`/`4K`, atau edit V2V percakapan atas footage *orisinal* sendiri, gunakan **Gemini Omni 1.2 Flash** native di Google Flow.
    - Pilih model (`Veo 3.1 Fast` untuk hemat kredit, `Gemini Omni 1.2 Flash` untuk klip 15s/V2V, atau sesuai preferensi user), sesuaikan rasio (`9:16` / `16:9`), pilih jumlah varian (`1` atau `3`), masukkan prompt, dan tekan Generate.
    - Setelah download selesai (pastikan **bukan** file `.crdownload` parsial), verifikasi stream video dengan `ffprobe`, pindahkan bersih ke:
@@ -92,6 +101,14 @@ Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tam
 - **Burn-in Caption `.ass` (2–4 kata, tebal+stroke+shadow, zona aman `9:16` per `QA-11`):**
   ```bash
   ffmpeg -y -i "studio/episodes/<ep_id>/renders/assembled.mp4" -vf "ass=studio/episodes/<ep_id>/renders/captions.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy -movflags +faststart "studio/episodes/<ep_id>/renders/final.mp4"
+  ```
+- **Optical-Flow Slow-Mo Rescue (`minterpolate` + `atempo`, khusus klip pendek 2–4s yang gerak kameranya terlalu cepat — hindari pada klip panjang agar tidak berat/ghosting):**
+  ```bash
+  ffmpeg -y -i "studio/episodes/<ep_id>/renders/S01_trimmed.mp4" -vf "setpts=PTS/0.75,minterpolate=fps=24:mi_mode=mci" -af "atempo=0.75" -c:v libx264 -pix_fmt yuv420p -c:a aac "studio/episodes/<ep_id>/renders/S01_slow.mp4"
+  ```
+- **Crossfade Sinematik (`xfade` + `acrossfade`, KHUSUS Long-Form `16:9` — DILARANG memakai *fade-in/crossfade* di pembuka `9:16` Shorts yang wajib visual penuh di `0.0s`):**
+  ```bash
+  ffmpeg -y -i "clip1.mp4" -i "clip2.mp4" -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.7:offset=<dur1_minus_0.7>[v];[0:a][1:a]acrossfade=d=0.7[a]" -map "[v]" -map "[a]" -c:v libx264 -pix_fmt yuv420p -c:a aac "joined.mp4"
   ```
 
 ---
