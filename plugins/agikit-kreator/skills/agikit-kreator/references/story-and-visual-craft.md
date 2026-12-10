@@ -12,14 +12,15 @@ Jangan langsung menyuruh AI mengarang skrip penuh yang generik. Sesuaikan otomat
 2. **Hook Room (3–5 Opsi):** Buat 3–5 variasi hook 2 detik pertama (*curiosity gap*, *contrarian claim*, *visual shock*, *abstract personification* ala `Talent vs Money vs Hard Work vs Luck`).
    - **Larang *Lead-In* Produk/Logo (`0–2s`) & *Authority Shortcut*:** jangan buka dengan foto/logo produk karena penonton langsung melabeli sebagai iklan lalu *swipe*; gunakan frame 1 untuk orientasi instan (*siapa / di mana / anomali apa*) tanpa basa-basi.
    - **3-Second Mute-Test (`QA-11`):** `S01` (0–3s) wajib memicu ketegangan atau rasa ingin tahu secara visual meski ditonton tanpa suara (hindari slide teks statis).
-   - **Loop-First Ending (khusus Shorts `9:16` 15–35s):** Hilangkan CTA penutup (*like & subscribe*) dan sambungkan kalimat terakhir kembali ke `S01` untuk mendorong APV >100%.
+   - **Loop-First Ending (khusus Shorts `9:16` 15–35s):** Hilangkan CTA penutup (*like & subscribe*) dan sambungkan kalimat terakhir **1 siklus narasi utuh** kembali mulus ke `S01` untuk mendorong APV >100% — **dilarang menggandakan klip berulang (*duplicate loop padding*) di dalam `.mp4`** (melanggar *Artificial Looping Video* Meta CMP & unoriginalitas TikTok).
+   - **Hook Policy Guardrail (`QA-14`):** Klaim *Before/After* wajib rekaman nyata (0 AI *time-compressed* before/after), dilarang dokter/ahli AI palsu atau kisah simpati fabrikasi, dan setiap hook wajib dibayar lunas di dalam video (0 umpan kosong *"tonton sampai habis"* / *engagement bait*). Pacing `>61s` khusus untuk akun TikTok CRP di 8 negara eligible (Indonesia tidak termasuk CRP); untuk Shorts YT `>60s–3m`, wajib **0 musik klaim pihak ketiga**.
 3. **Draft Terstruktur ke `episode.json`:** Isi `narration`, `visual_prompt`, dan `camera_notes` sesuai pacing (`125` WPM ringkas, `150` WPM sedang, `175` WPM padat).
    - **Konektor Kausal `TAPI / MAKA` (*BUT / THEREFORE*) & Batas Beat:** sambungkan tiap scene lewat konflik/akibat (dilarang kronologis datar *"lalu... kemudian..."*), jangan memutus rantai `setup → trigger → reaction` di tengah, dan pastikan `durasi ≥ VO + 1–2s` agar reaksi visual tidak tercekik.
    - **Kata Konkret (*Uji Tutup Mata*) & *Means-End Framing*:** setiap kalimat narasi harus bisa langsung terbayang secara visual saat mata ditutup, dan arahkan sudut pandang pada dampak nyata di hidup penonton (waktu, risiko, stres, disiplin), bukan daftar fitur kering.
 4. **First-Time Reader Audit (sebelum Gate 1):** Potong kalimat filler, pastikan visual dan narasi tidak mengulang hal yang sama secara kaku, lalu loloskan 3 uji cepat:
    - **Uji *Chekhov's Gun*:** tiap detail/properti yang disorot wajib punya *payoff*; potong scene yang tidak memberi info atau tensi baru.
    - **Uji *Retellability* 1 Kalimat:** inti cerita harus mudah diceritakan ulang penonton ke temannya dalam 1 kalimat tajam.
-   - **Uji *Replaceability*:** jika video bisa diunggah di channel orang lain tanpa ada yang sadar, sudut pandangnya masih terlalu generik — revisi.
+   - **Uji *Replaceability* & Disclosure Komersial (`QA-14`):** Jika video bisa diunggah di channel orang lain tanpa ada yang sadar, sudut pandangnya masih terlalu generik — revisi agar aman dari **YPP *Inauthentic Content*, Meta Originality (FB 2025–2026 / IG Apr 2026), & TikTok Unoriginality**. Untuk naskah affiliate/sponsor, sisipkan 1 *beat* disclosure natural di verbal/layar (mis. `0–3s` di Reels/Shorts) agar selaras dengan *Paid Promotion / Paid Partnership*.
 
 ---
 
@@ -83,6 +84,8 @@ Patuhi 4 aturan sinematografi ini pada setiap klip:
 - **Kapabilitas Native NB3 di Google Flow:** Mendukung hingga **14 gambar referensi** (maks 10 objek/produk + 4 karakter/gaya), **Editable Layer Decomposition** (memecah karakter/properti/latar untuk perbaikan bedah *The Fixer* tanpa reroll seluruh anchor), dan **Live Editable SVG Export** (`<text>`/`<g>` vektor bersih untuk langsung dipakai di **Jalur B**).
 - **Tips NB3 *Pose-Transfer* & Spec `S00_master.png` Series:** Untuk pose aksi yang membandel, unggah `S00` + sketsa/foto pose acuan ke NB3 dan tutup prompt dengan kalimat pengunci `QA-06`. Khusus **Series**, kemas `S00_master.png` berisi **3-view turnaround + 4–6 ekspresi kunci + 2–4 prop ikonik + 4–5 swatch warna HEX dilukis langsung di kanvas** agar pigmen tidak *drift* (hindari >15 panel kecil agar detail wajah tetap tajam; tetap patuh `QA-01` dilarang I2V langsung).
 - **Explicit Absence Lock (`QA-12`):** Pada kartu karakter `S00` / `BIBLE.md`, kunci juga atribut yang **tidak ada** (`no glasses, no hat, no handheld props`) agar model tidak mengarang aksesori.
+- **No-Real-Person-Likeness Lock (`QA-14`):** Dilarang membuat prompt wajah atau suara fotorealistis yang meniru orang nyata tanpa izin tertulis (terdeteksi **YouTube Likeness Detection Okt 2025** & **TikTok Likeness Detection wajah Nov 2026**, serta larangan impersonasi wajah/suara di TikTok Shop). Gunakan tokoh fiktif orisinal atau preset 2D bergaya.
+- **Tag Disclosure AI (Gate 1 / `BIBLE.md` — BUKAN `episode.json`):** Catat `AI Disclosure: stylized_exempt | realistic_synthetic` pada ringkasan **Gate 1**, `BIBLE.md`, atau `publish_pack.md` — **jangan pernah menambahkan field baru ke `episode.json`** (`episode_state.schema.json` menerapkan `additionalProperties: false`).
 - **Trik Latar `#CFD5DF` (`QA-03`):** Saat butuh cutout/stiker/layer transparan (atau latar gelap), hindari `#FFFFFF` agar sclera mata, gigi, dan highlight tidak terpotong; pakai solid cool-slate `#CFD5DF`.
 - **Kalimat Pengunci Edit (`QA-06`):** Setiap edit gambar diakhiri: `Keep [subject/face/wardrobe/lighting] unchanged. Change nothing else.`
 - **4 Kategori Fisika Materi (`QA-04`):**
@@ -106,9 +109,11 @@ Khusus **Series / Episodik** atau **Movie (Multi-Act/Chapter)**, buat `studio/pr
 ## Karakter Tetap
 - **<Nama> (`<id>`):** Deskripsi fisik (termasuk rambut/siluet), pakaian, palet warna HEX konsisten sesuai swatch di `S00_master.png`.
 - **Absence Lock:** no glasses, no hat, no extra handheld props
+- **Likeness Lock (`QA-14`):** 100% fiktif (0 kemiripan wajah/suara orang nyata tanpa izin tertulis).
 
 ## Aturan Dunia & Visual
 - Lokasi utama, waktu/cuaca, larangan visual khusus.
+- **AI Disclosure:** `stylized_exempt` | `realistic_synthetic` *(simpan di sini / Gate 1 / `publish_pack.md`, jangan tambah key ke `episode.json`)*
 
 ## Log Episode & Carryover State
 - `ep01_...` (Act 1 Ch 1): Ringkasan akhir adegan + posisi/prop terakhir + optional `last_frame` bridge image.

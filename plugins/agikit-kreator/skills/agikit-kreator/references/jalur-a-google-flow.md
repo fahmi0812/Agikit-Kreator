@@ -6,7 +6,7 @@ Gunakan playbook ini untuk **Short/TVC, Series, dan Movie** setelah **Gate 1** d
 
 ## 1. Disiplin Kredit 70/30 & Risk Matrix
 Sebelum membuka Google Flow, tandai setiap scene di blueprint:
-- **`static_4k` (0 kredit video):** Opening title card, infografik, diagram, atau final KV end-card → generate gambar via `image-generator` saja atau animasikan ringan via `ffmpeg` (ken burns/fade), **jangan** bakar kredit Veo.
+- **`static_4k` (0 kredit video, `QA-02`):** Opening title card, infografik, diagram, atau final KV end-card → generate gambar via `image-generator` saja, **jangan** bakar kredit Veo. **Syarat Gerak Kontinu:** setiap `static_4k` yang masuk video wajib diberi gerak kontinu (`pan/zoom/parallax/callout` dinamis) + progres narasi agar tidak terbaca sebagai *static video / slideshow* yang didemonetisasi di Meta CMP, TikTok FYF/CRP, atau YPP.
 - **Video Clip `x1` (low-risk):** Fluida tunggal, gerakan kamera lambat, objek stabil (`T2V` atau `I2V` dengan `SNN_anchor.png`).
 - **Video Clip `x3` (high-risk):** Interaksi tangan bersarung, memotong makanan, transisi morphing kompleks, ekspresi karakter ketat.
 - **Arbitrase Kredit Google Flow Pro:**
@@ -42,7 +42,7 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
      - Saat menyertakan *video reference*, lampirkan **hanya gambar karakter tunggal** (sheet komposit multi-karakter mengunci kamera frontal). Pada adegan multi-karakter, ikat identitas via **ciri pakaian/visual** (bukan posisi kiri/kanan) dan tulis prompt ringkas (hindari dinding larangan `MUST/FORBID` berlebihan yang memicu gagal validasi).
      - Bila memakai Gemini Omni API: paksa `360p` dulu (default `720p` boros), pastikan durasi ref video `≥ target + 0.1–0.2s`, dan strip track audio via `ffmpeg` bila ditolak lalu *remux* setelah selesai.
      - **Batasan Keamanan:** Dilarang memakai wrapper tidak resmi yang melakukan *minting/bypass* reCAPTCHA (`gflow-cli`) atau mengubah footage berhak cipta/orang nyata menjadi *depth-map* untuk mengakali moderasi.
-   - **Mitigasi *Face-Block* Flow & Fallback Native `Gemini Omni 1.2 Flash`:** Google Flow I2V sering memblokir upload wajah manusia fotorealistis → utamakan preset bergaya (`cyber-forensics`, `paper-comic`, `chalk-doodle`) atau mode *Ingredients-to-Video*. Untuk klip hingga **15 detik**, draft cepat `360p`/`720p` → upscale `1080p`/`4K`, atau edit V2V percakapan atas footage *orisinal* sendiri, gunakan **Gemini Omni 1.2 Flash** native di Google Flow.
+   - **Mitigasi *Face-Block* Flow, Likeness Detection (`QA-14`) & Fallback Native `Gemini Omni 1.2 Flash`:** Google Flow I2V sering memblokir upload wajah manusia fotorealistis, sementara platform menjalankan **YouTube Likeness Detection (Okt 2025)**, **TikTok Likeness Detection wajah (Nov 2026)**, serta larangan impersonasi/ahli AI di TikTok Shop → utamakan karakter fiktif dengan preset bergaya (`cyber-forensics`, `paper-comic`, `chalk-doodle`) atau mode *Ingredients-to-Video* (0 kemiripan wajah/suara orang nyata tanpa izin tertulis). Untuk klip hingga **15 detik**, draft cepat `360p`/`720p` → upscale `1080p`/`4K`, atau edit V2V percakapan atas footage *orisinal* sendiri, gunakan **Gemini Omni 1.2 Flash** native di Google Flow.
    - Pilih model (`Veo 3.1 Fast` untuk hemat kredit, `Gemini Omni 1.2 Flash` untuk klip 15s/V2V, atau sesuai preferensi user), sesuaikan rasio (`9:16` / `16:9`), pilih jumlah varian (`1` atau `3`), masukkan prompt, dan tekan Generate.
    - Setelah download selesai (pastikan **bukan** file `.crdownload` parsial), verifikasi stream video dengan `ffprobe`, pindahkan bersih ke:
      `studio/episodes/<ep_id>/renders/SXX_vN.mp4`
@@ -57,7 +57,7 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
 ---
 
 ## 4. VO-First Audio-Arc, Flow Music (Lyria) & Native ASMR Mixing
-- **Default VO Tahan Kebijakan YPP:** Gunakan **Suara Manusia Sendiri** sebagai standar utama untuk mencegah risiko *Inauthentic Content* (jika memakai AI VO eksternal, wajib paket komersial berbayar + audit *line-by-line*; dilarang pakai lagu pop *sped-up* bajakan agar porsi Creator Pool tetap **100%**).
+- **Default VO Tahan Kebijakan YPP, TikTok CRP & Shop LIVE:** Gunakan **Suara Manusia Sendiri** sebagai standar utama untuk mencegah risiko *Inauthentic Content* YPP, penolakan unoriginalitas TikTok CRP, serta larangan suara AI pada **TikTok Shop LIVE** (jika memakai AI VO eksternal untuk video non-LIVE, wajib paket komersial berbayar + audit *line-by-line* + tanpa meniru suara orang nyata). Gunakan BGM orisinal **Flow Music (Lyria)** yang menjaga porsi Creator Pool YT tetap **100%** (bebas klaim di Shorts `>60s` dan menyematkan watermark **SynthID**; dilarang pakai lagu pop *sped-up* bajakan).
 - **Urutan Sinkronisasi VO-First (Wajib agar Audio/Visual tidak meleset):**
   1. Rekam VO (`vo_raw.wav`) → jalankan `ffmpeg silenceremove` untuk membuang jeda kosong **sebelum** mengukur durasi visual.
   2. Ukur timestamp tiap beat suara → kunci durasi & window trim klip video mengikuti ritme VO.
@@ -67,6 +67,8 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
 
 ## 5. Perintah Ad-Hoc `ffmpeg` / `ffprobe` (QA & 0-Credit Trim)
 Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tambahan). Selalu kutip path dengan `'...'` di bash/zsh (aman dari spasi & `!`); di PowerShell gunakan `"..."`.
+
+> **Catatan C2PA/IPTC Strip & SynthID (`QA-14`):** Re-encode `ffmpeg -c:v libx264` otomatis menghapus metadata C2PA/IPTC, tetapi watermark **SynthID** (Veo/Lyria/NB3) & classifier platform tetap terdeteksi — **jangan pernah dipakai untuk bypass**. Untuk aset **fotorealistis AI**, wajib tandai episode di Gate 1 & `publish_pack.md` agar toggle manual diaktifkan di Stage 5 (YT *Altered/Synthetic*, TikTok `AIGC`, Meta `AI info` Des 2026).
 
 - **Cek stream & durasi asli klip (`ffprobe`):**
   ```bash

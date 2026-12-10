@@ -86,6 +86,7 @@ flowchart TD
 - **Mode Standalone Anywhere:** Jika `/agikit-kreator` dipanggil di folder kosong di mesin lain tanpa repo utama, plugin otomatis memakai `plugins/agikit-kreator/scripts/kreator_env.py` dan template bawaan di `plugins/agikit-kreator/templates/` (`creator-profile.template.json`, `BRAND-BIBLE.template.md`, `QA-RULEBOOK.default.md`, `trend-bank.template.md`, `VIDEO-DESIGN.template.md`, & `CONTENT-BANK.template.csv`).
 - **Offline Prompt Pack (`prompts.html`):** Cadangan copy-paste 1 klik yang tetap berjalan murni via `file://` tanpa internet maupun CDN.
 - **Draft-Only / Human Final Click:** Stage 5 menghasilkan `publish_pack.md` ter-*humanize* untuk YouTube Shorts, TikTok, Shopee Video, Instagram Reels, Threads, dan X dengan menjaga keranjang affiliate & tombol Publish di kendali manusia agar akun aman dari *shadowban*.
+- **Kepatuhan Monetisasi & Provenance AI 2025–2027 (`QA-14`):** Terkalibrasi terhadap aturan lintas platform terbaru YouTube (YPP 2025–2027, *Inauthentic Content*, SynthID/C2PA), Meta (IG/FB Originality, *CMP*, batas 5 hashtag IG, label *"AI info"* Des 2026), dan TikTok (CHR/CPL Shop, Likeness Detection, & *post-`ffmpeg` AI disclosure*).
 
 ### Perintah CLI Inti (`cd studio && uv run studio <cmd>`)
 - `uv run studio doctor --fix --json` — cek OS, environment, serta perbaiki otomatis folder & plugin.

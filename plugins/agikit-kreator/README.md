@@ -10,6 +10,7 @@ Plugin resmi Antigravity untuk **[Agikit Kreator](https://github.com/fahmi0812/A
    - **Stage 3 — Jalur A:** Google Flow Video (`Veo 3.1` & `Gemini Omni 1.2 Flash`) + `Flow Music (Lyria)` + `S00`/`SNN_anchor.png` Gate + VO-first `ffmpeg`.
    - **Stage 3 — Jalur B:** Animasi Kode 0-Kredit (`window.renderAt` + `ffmpeg image2pipe` / Remotion).
    - **Stage 4–5:** Contact sheet 12-frame, *The Fixer*, *Humanize Pass*, verifikasi video pra-publish, 6-platform `publish_pack.md`, & `CONTENT-BANK.csv`.
+4. **Kepatuhan Monetisasi & Provenance AI 2025–2027 (`QA-14`):** Guardrail lintas platform untuk YouTube (YPP 2025–2027, SynthID/C2PA, Shopping Affiliate), Meta (IG/FB Originality, *CMP*, maks. 5 hashtag IG, label *"AI info"* Des 2026), dan TikTok (CHR/CPL Shop, Likeness Detection, & *post-`ffmpeg` AI disclosure*).
 
 ## Instalasi Lintas OS (Clean Copy, Tanpa Symlink)
 Dari root repo `Agikit-Kreator`:

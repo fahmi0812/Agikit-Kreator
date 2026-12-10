@@ -13,6 +13,11 @@ Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme t
 3. **Kinetic Typography & Hook Cards:**
    - Teks punchy sinkron dengan beat/narasi untuk pembuka video atau disisipkan di antara klip statis/diagram.
 
+> **Cross-Platform Compliance Box (`QA-02, QA-14`):**
+> - **Anti-Text-Montage & Anti-Slideshow:** Selalu padukan *kinetic typography* dengan diagram/objek beranimasi kontinu + VO manusia orisinal agar tidak terkena larangan *Text Montage / Static Video* (Meta CMP) maupun *Inauthentic Content* (YPP).
+> - **Status AI Disclosure Jalur B:** Animasi 2D bergaya murni (Canvas/SVG/Remotion) **dikecualikan** dari toggle AI realistis YouTube, Meta, & TikTok — **kecuali** mencampur footage fotorealistis AI atau kloning suara orang nyata *(catatan: BGM Flow Music/Lyria membawa SynthID)*.
+> - **Clean Audio & Loop Asli:** Jaga **0 musik klaim pihak ketiga** pada explainer `9:16` `>60s` dan pastikan `qa/final_sheet12.png` menunjukkan progres visual kontinu dengan **0 pengulangan/duplikasi klip (*loop padding*)**.
+
 ---
 
 ## 2. Alur Produksi Deterministik (Tetap 0 Heavy Deps di `studio/`)
@@ -53,5 +58,5 @@ ffmpeg -y -framerate 30 -i "<frame_dir>/frame_%05d.png" \
 **Spesifikasi Caption & Safe-Zone (`QA-11`, 0 biaya aplikasi tambahan):** Render caption langsung di kode/Remotion — maksimal **2–4 kata per frasa**, tidak bertumpuk antar-beat, font tebal dengan *stroke + drop shadow*, dan aman dari ~20% area bawah serta tombol sisi kanan Shorts `9:16`.
 
 Setelah render selesai:
-1. Buat 12-frame contact sheet (`qa/final_sheet12.png`) via `ffmpeg` untuk memverifikasi teks tidak terpotong di zona aman (margin atas/bawah Reels) dan transisi berjalan mulus.
+1. Buat 12-frame contact sheet (`qa/final_sheet12.png`) via `ffmpeg` untuk memverifikasi teks tidak terpotong di zona aman (margin atas/bawah Reels), transisi mulus, **progres visual kontinu di seluruh frame**, dan **0 duplikasi klip (*loop padding*)** (`QA-02, QA-14`).
 2. Masuk **Gate 3**: minta persetujuan user sebelum menandai `uv run studio mark "<ep_id>" S01 done` (dan seterusnya).
