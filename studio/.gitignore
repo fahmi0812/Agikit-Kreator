@@ -5,9 +5,13 @@ __pycache__/
 *.pyo
 *.egg-info/
 
-# Local Scratch & Reference Intake
+# Local Scratch, Reference Intake & Personal Creator State
 intake/
 tmp/
+creator-profile.json
+BRAND-BIBLE.local.md
+QA-RULEBOOK.local.md
+CONTENT-BANK.csv
 
 # Secrets & Logs (NON-NEGOTIABLE)
 .env

@@ -11,7 +11,7 @@ Sebelum melakukan pekerjaan produksi atau pengembangan apa pun, **WAJIB** jalank
 ```bash
 cd studio && uv run studio doctor --json
 ```
-- Jika ada item `REQUIRED` (`python_3_12`, `uv`, `studio_presets`, `studio_episodes`, `schema_episode`) atau `plugin_installed` yang `MISSING`, jalankan auto-repair lintas OS:
+- Jika ada item `REQUIRED` (`python_3_12`, `uv`, `studio_presets`, `studio_episodes`, `schema_episode`), `content_bank`, atau `plugin_installed` yang berstatus **`MISSING` atau `OUTDATED`**, jalankan auto-repair lintas OS:
   - `python3 scripts/install.py --fix --json` *(Windows: `py -3 scripts/install.py --fix --json`)* atau `cd studio && uv run studio doctor --fix --json`.
   - Jika `uv` atau `ffmpeg` belum terpasang, ikuti `fix_commands` sesuai OS aktif dengan izin user.
 - Jika `google_genai` atau `GEMINI_API_KEY` (`OPTIONAL`) belum terpasang dan user ingin memakai `studio draft-ai`, rujuk [studio/SETUP-CHECKLIST.md](./studio/SETUP-CHECKLIST.md).
@@ -33,7 +33,7 @@ cd studio && uv run studio doctor --json
 - **`studio/`** — Zona produksi aktif v3 Lean (lihat [studio/AGENTS.md](./studio/AGENTS.md), [studio/ARCHITECTURE.md](./studio/ARCHITECTURE.md), [studio/BRAND-BIBLE.md](./studio/BRAND-BIBLE.md), [studio/QA-RULEBOOK.md](./studio/QA-RULEBOOK.md)).
 - **`studio/presets/`** — 5 preset gaya visual (`cyber-forensics`, `chalk-doodle`, `paper-comic`, `retro-console`, `line-diagram`) & 3 preset karakter (`char-host-analyst`, `char-ai-bot`, `char-storybook-hero`).
 - **`studio/projects/`** — Continuity Bible (`<slug>/BIBLE.md`) untuk produksi Series & Movie lintas episode.
-- **`studio/CONTENT-BANK.csv`** — Master Content Bank lintas episode (ide, produk/link affiliate, status 6 platform, & metrik retensi; dapat dibuka langsung di Excel/Google Sheets).
+- **`studio/CONTENT-BANK.csv`, `studio/creator-profile.json`, `studio/QA-RULEBOOK.local.md`, & `studio/intake/references/`** — State kreator lokal yang *gitignored* (dibuat/dipulihkan aman dari `plugins/agikit-kreator/templates/` oleh `--fix`, sehingga `git pull` pembaruan plugin tidak konflik dan tidak membocorkan data affiliate pribadi ke repo publik).
 - **`studio/schemas/episode_state.schema.json`** — Kontrak JSON Schema Draft 2020-12 untuk `episode.json` (divalidasi stdlib lewat `validate_episode`).
 - **`scripts/install.py`** — Auto-installer & *self-healer* lintas OS (Linux/macOS/Windows/WSL2) berbasis Python stdlib murni.
 - **`plugins/agikit-kreator/`** — Source plugin Antigravity (`/agikit-kreator`) yang disinkronkan bersih (*clean copy*, tanpa symlink) ke `~/.gemini/config/plugins/agikit-kreator/`.

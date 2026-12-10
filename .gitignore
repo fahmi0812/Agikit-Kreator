@@ -26,7 +26,13 @@ studio/*.egg-info/
 studio/tmp/
 studio/intake/
 
-# Personal episodes, project bibles, & heavy media renders
+# Personal Creator State, episodes, project bibles, & heavy media renders
+studio/creator-profile.json
+creator-profile.json
+studio/BRAND-BIBLE.local.md
+studio/QA-RULEBOOK.local.md
+studio/CONTENT-BANK.csv
+intake/
 studio/episodes/*
 !studio/episodes/.gitkeep
 studio/projects/*

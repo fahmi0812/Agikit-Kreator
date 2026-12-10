@@ -30,8 +30,8 @@ Install and self-heal Agikit Kreator (https://github.com/fahmi0812/Agikit-Kreato
    - Linux / macOS / WSL2: python3 scripts/install.py --fix --json
    - Windows: py -3 scripts/install.py --fix --json
 4. Inspect the JSON report:
-   - If `uv`, `python_3_12`, or `ffmpeg` is missing or any command fails, adapt to my OS using the `fix_commands` returned in the JSON output (ask my permission first if system-level package installation such as apt/brew/winget requires elevation), then re-run `install.py --fix --json`.
-   - Once `uv` is ready, run `cd studio && uv run studio doctor --fix --json` and `uv run python -m unittest discover -s tests -v`. Fix any failing local check and verify all tests pass.
+   - If `uv`, `python_3_12`, or `ffmpeg_bin` is missing/outdated or any command fails, adapt to my OS using the `fix_commands` returned in the JSON output (ask my permission first if system-level package installation such as apt/brew/winget requires elevation), then re-run `install.py --fix --json`.
+   - Once `uv` is ready, run `cd studio && uv run studio doctor --fix --json` (also verifying `python_3_12` and `plugin_installed`) and `uv run python -m unittest discover -s tests -v`. Fix any failing local check and verify all tests pass.
 5. Verify the plugin `agikit-kreator` is cleanly installed without symlinks and discovered by Antigravity. Never manually edit `~/.gemini/config/config.json`, and never read or print `.env` or credential files.
 6. Report the detected OS, plugin path, test/doctor status, and tell me I can immediately run `/agikit-kreator`.
 ```
@@ -59,11 +59,11 @@ cd studio && uv run studio doctor --fix --json
 
 ---
 
-## 3. Alur Kerja 5 Tahap (`/agikit-kreator`)
+## 3. Alur Kerja Stage 0–5 (`/agikit-kreator`)
 
 ```mermaid
 flowchart TD
-    S0["Stage 0: Auto-Detect OS + Dual-Mode (Full Studio / Standalone) + Self-Heal (--fix)"] --> S1{"Stage 1: Pilih Mode"}
+    S0["Stage 0: Auto-Detect OS + Profil Kreator (Zero Re-Setup) + Self-Heal (--fix)"] --> S1{"Stage 1: Pilih Mode"}
     S1 -->|Produksi Baru| S2["Stage 2: Otak Cerita Anti-Slop (Outlier-vs-Flop + 3s Mute-Test + Loop-First + Kamus Kamera)"]
     S2 --> G1{"Gate 1: Approve Cerita?"}
     G1 -->|Approve: Jalur A| JA["Jalur A: Google Flow (S00 vs SNN_anchor, Veo 3.1 / Omni 1.2 Flash + Flow Music Lyria)"]
@@ -80,8 +80,9 @@ flowchart TD
 ## 4. Fitur Unggulan & Self-Healing
 
 - **Zero Mandatory Dependencies:** `studio/pyproject.toml` hanya memakai Python `3.12` stdlib murni (`dependencies = []`) — tidak ada bloat Playwright/Puppeteer/TTS lokal.
-- **Self-Healing (`scripts/install.py --fix` & `uv run studio doctor --fix`):** Otomatis mendeteksi OS (`Linux`/`macOS`/`Windows`/`WSL2`), memperbaiki folder `studio/` yang hilang, memulihkan header `CONTENT-BANK.csv`, menghapus sisa plugin lama, menyinkronkan plugin Antigravity secara bersih, dan mengeluarkan `fix_commands` spesifik OS bila `uv`/`ffmpeg` belum ada.
-- **Mode Standalone Anywhere:** Jika `/agikit-kreator` dipanggil di folder kosong di mesin lain tanpa repo utama, plugin otomatis memakai template bawaan di `plugins/agikit-kreator/templates/` (`QA-RULEBOOK.default.md` & `CONTENT-BANK.template.csv`).
+- **Self-Healing & Update Aman (`scripts/install.py --fix` & `uv run studio doctor --fix`):** Mendeteksi OS (`Linux`/`macOS`/`Windows`/`WSL2`), mendeteksi salinan plugin **`OUTDATED`**, menyinkronkan plugin tanpa symlink via *staging swap*, memulihkan direktori & `CONTENT-BANK.csv` dari `templates/`, serta menjaga `creator-profile.json`, `CONTENT-BANK.csv`, `QA-RULEBOOK.local.md`, dan `intake/references/` tetap *gitignored* agar aman saat `git pull`.
+- **Zero Re-Setup & Auto-Folder Referensi:** Profil kreator otomatis terdeteksi lintas sesi (termasuk fallback opsional `~/.agikit-kreator/profile.json` untuk Standalone), dan video referensi otomatis tersimpan terstruktur di `studio/intake/references/<slug>/` (*gitignored*) untuk dipakai ulang lintas episode.
+- **Mode Standalone Anywhere:** Jika `/agikit-kreator` dipanggil di folder kosong di mesin lain tanpa repo utama, plugin otomatis memakai `plugins/agikit-kreator/scripts/kreator_env.py` dan template bawaan di `plugins/agikit-kreator/templates/` (`creator-profile.template.json`, `BRAND-BIBLE.template.md`, `QA-RULEBOOK.default.md`, & `CONTENT-BANK.template.csv`).
 - **Offline Prompt Pack (`prompts.html`):** Cadangan copy-paste 1 klik yang tetap berjalan murni via `file://` tanpa internet maupun CDN.
 - **Draft-Only / Human Final Click:** Stage 5 menghasilkan `publish_pack.md` ter-*humanize* untuk YouTube Shorts, TikTok, Shopee Video, Instagram Reels, Threads, dan X dengan menjaga keranjang affiliate & tombol Publish di kendali manusia agar akun aman dari *shadowban*.
 

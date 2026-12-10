@@ -1,15 +1,14 @@
 """Cross-OS zero-dependency installer and self-healer for Agikit Kreator.
 
-Supports Linux, macOS (Darwin), Windows (PowerShell/CMD), and WSL2 using only
-Python 3 standard library modules so it can bootstrap before `uv` is installed.
+Delegates core OS detection, plugin clean-copy sync, template seeding, and
+workspace probing to `plugins/agikit-kreator/scripts/kreator_env.py`.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import importlib.util
 import json
-import os
 import platform
 import shutil
 import subprocess
@@ -17,131 +16,43 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PLUGIN_ID = "agikit-kreator"
-LEGACY_PLUGIN_ID = "fokus-kreator-studio"
 REPO_ROOT = Path(__file__).resolve().parent.parent
-CONTENT_BANK_HEADER = (
-    "ep_id,created_date,title,format,path_mode,hook_3s,affiliate_product,"
-    "affiliate_link,status,yt_shorts_url,tiktok_url,shopee_url,ig_reels_url,"
-    "threads_url,x_url,engaged_views,stayed_watch_pct,apv_pct,notes\n"
-)
+_ENV_MODULE_PATH = REPO_ROOT / "plugins" / "agikit-kreator" / "scripts" / "kreator_env.py"
 
 
-def detect_wsl(system: str) -> bool:
-    """Return True when running inside Windows Subsystem for Linux."""
-    if system != "Linux":
-        return False
+def _load_kreator_env() -> Any:
+    mod_name = "kreator_env"
+    cached = sys.modules.get(mod_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(mod_name, _ENV_MODULE_PATH)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load kreator_env from {_ENV_MODULE_PATH}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    prev_dont_write = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
     try:
-        proc_ver = Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
-    except OSError:
-        return False
-    return "microsoft" in proc_ver or "wsl" in proc_ver
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = prev_dont_write
+    return mod
 
 
-def detect_package_manager(system: str) -> str | None:
-    """Detect the primary OS package manager without running external processes."""
-    candidates = {
-        "Linux": ("apt-get", "dnf", "pacman", "zypper"),
-        "Darwin": ("brew",),
-        "Windows": ("winget", "choco", "scoop"),
-    }.get(system, ())
-    for name in candidates:
-        if shutil.which(name):
-            return name
-    return None
+kreator_env = _load_kreator_env()
+
+PLUGIN_ID = kreator_env.PLUGIN_ID
+LEGACY_PLUGIN_ID = kreator_env.LEGACY_PLUGIN_ID
+detect_wsl = kreator_env.detect_wsl
+detect_package_manager = kreator_env.detect_package_manager
+resolve_plugins_dir = kreator_env.resolve_plugins_dir
+os_fix_commands = kreator_env.os_fix_commands
 
 
-def resolve_plugins_dir(plugins_dir: Path | None = None) -> Path | None:
-    """Resolve Antigravity global plugins directory safely across OSes."""
-    if plugins_dir is not None:
-        return plugins_dir.expanduser().resolve()
-    try:
-        return (Path.home() / ".gemini" / "config" / "plugins").resolve()
-    except RuntimeError:
-        return None
-
-
-def os_fix_commands(system: str, pkg_mgr: str | None = None) -> dict[str, str]:
-    """Return OS-native recovery commands for uv, Python 3.12, and ffmpeg."""
-    if system == "Windows":
-        return {
-            "uv": 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"',
-            "python_3_12": "uv python install 3.12",
-            "ffmpeg": (
-                "choco install ffmpeg -y"
-                if pkg_mgr == "choco"
-                else "winget install -e --id Gyan.FFmpeg"
-            ),
-        }
-    if system == "Darwin":
-        return {
-            "uv": "brew install uv" if pkg_mgr == "brew" else "curl -LsSf https://astral.sh/uv/install.sh | sh",
-            "python_3_12": "uv python install 3.12",
-            "ffmpeg": "brew install ffmpeg",
-        }
-    if pkg_mgr == "dnf":
-        ffmpeg_cmd = "sudo dnf install -y ffmpeg"
-    elif pkg_mgr == "pacman":
-        ffmpeg_cmd = "sudo pacman -S --noconfirm ffmpeg"
-    else:
-        ffmpeg_cmd = "sudo apt-get update && sudo apt-get install -y ffmpeg"
-    return {
-        "uv": "curl -LsSf https://astral.sh/uv/install.sh | sh",
-        "python_3_12": "uv python install 3.12",
-        "ffmpeg": ffmpeg_cmd,
-    }
-
-
-def _tree_digest(root: Path) -> dict[str, str]:
-    """Compute relative-path SHA-256 map for clean-copy parity checks."""
-    if not root.is_dir():
-        return {}
-    digest: dict[str, str] = {}
-    for item in sorted(root.rglob("*")):
-        if "__pycache__" in item.parts or item.name.endswith(".pyc"):
-            continue
-        rel = item.relative_to(root).as_posix()
-        if item.is_symlink():
-            digest[rel] = f"symlink:{os.readlink(item)}"
-        elif item.is_file():
-            digest[rel] = hashlib.sha256(item.read_bytes()).hexdigest()
-    return digest
-
-
-def sync_plugin_clean(src_dir: Path, dst_dir: Path) -> bool:
+def sync_plugin_clean(src_dir: Path, dst_dir: Path, *, allow_downgrade: bool = False) -> bool:
     """Clean-copy plugin bundle without symlinks; return True if updated."""
-    if not src_dir.is_dir():
-        raise FileNotFoundError(f"Plugin source directory missing: {src_dir}")
-    if dst_dir.is_symlink():
-        dst_dir.unlink()
-    elif dst_dir.exists() and _tree_digest(src_dir) == _tree_digest(dst_dir):
-        return False
-    elif dst_dir.exists():
-        shutil.rmtree(dst_dir)
-
-    dst_dir.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(
-        src_dir,
-        dst_dir,
-        symlinks=False,
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
-    )
-    return True
-
-
-def _validate_installed_plugin(plugin_dir: Path | None) -> bool:
-    """Verify plugin.json and SKILL.md are intact without symlinks."""
-    if plugin_dir is None or not plugin_dir.is_dir() or plugin_dir.is_symlink():
-        return False
-    manifest_path = plugin_dir / "plugin.json"
-    skill_path = plugin_dir / "skills" / PLUGIN_ID / "SKILL.md"
-    if not (manifest_path.is_file() and skill_path.is_file()):
-        return False
-    try:
-        data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
-    return isinstance(data, dict) and data.get("name") == PLUGIN_ID
+    updated, _note = kreator_env.sync_plugin_clean(src_dir, dst_dir, allow_downgrade=allow_downgrade)
+    return updated
 
 
 def run_install(
@@ -151,46 +62,46 @@ def run_install(
     fix: bool = True,
     run_uv_sync: bool = True,
     system_override: str | None = None,
+    allow_downgrade: bool = False,
 ) -> dict[str, Any]:
     """Inspect environment, clean-copy Antigravity plugin, and self-heal studio."""
     resolved_repo = repo_root.resolve()
     studio_root = resolved_repo / "studio"
     plugin_src = resolved_repo / "plugins" / PLUGIN_ID
-    resolved_plugins = resolve_plugins_dir(plugins_dir)
-    plugin_dst = (resolved_plugins / PLUGIN_ID) if resolved_plugins is not None else None
-    legacy_dst = (resolved_plugins / LEGACY_PLUGIN_ID) if resolved_plugins is not None else None
+    templates_dir = plugin_src / "templates"
+    plat = kreator_env.detect_platform(plugins_dir, system_override=system_override)
+    cmds = os_fix_commands(plat["system"], plat.get("package_manager"))
 
-    system = system_override or platform.system()
-    is_wsl = detect_wsl(system)
-    pkg_mgr = detect_package_manager(system)
-    cmds = os_fix_commands(system, pkg_mgr)
+    resolved_plugins_str = plat.get("antigravity_plugins_dir")
+    resolved_plugins = Path(resolved_plugins_str) if resolved_plugins_str else None
+    plugin_dst = (resolved_plugins / PLUGIN_ID) if resolved_plugins is not None else None
     repaired: list[str] = []
+    uv_sync_ok = True
 
     if fix:
         if studio_root.is_dir():
-            for rel_dir in ("episodes", "projects", "assets"):
-                target = studio_root / rel_dir
-                if not target.is_dir():
-                    target.mkdir(parents=True, exist_ok=True)
-                    repaired.append(f"created studio/{rel_dir}/")
-                keep = target / ".gitkeep"
-                if not keep.exists():
-                    keep.write_text("", encoding="utf-8")
-            bank_path = studio_root / "CONTENT-BANK.csv"
-            if not bank_path.is_file():
-                bank_path.write_text(CONTENT_BANK_HEADER, encoding="utf-8")
-                repaired.append("restored studio/CONTENT-BANK.csv header")
+            repaired.extend(
+                kreator_env.ensure_workspace_files(
+                    studio_root,
+                    mode="full_studio",
+                    templates_dir=templates_dir if templates_dir.is_dir() else None,
+                )
+            )
 
-        if legacy_dst is not None and (legacy_dst.exists() or legacy_dst.is_symlink()):
-            if legacy_dst.is_symlink():
-                legacy_dst.unlink()
-            else:
-                shutil.rmtree(legacy_dst)
-            repaired.append(f"removed legacy plugin {legacy_dst}")
+        removed_msg = kreator_env.remove_legacy_plugin(resolved_plugins)
+        if removed_msg:
+            repaired.append(removed_msg)
 
         if plugin_dst is not None and plugin_src.is_dir():
-            if sync_plugin_clean(plugin_src, plugin_dst):
+            updated, note = kreator_env.sync_plugin_clean(
+                plugin_src,
+                plugin_dst,
+                allow_downgrade=allow_downgrade,
+            )
+            if updated:
                 repaired.append(f"synced plugin to {plugin_dst}")
+            elif note:
+                repaired.append(note)
 
         uv_bin_pre = shutil.which("uv")
         if run_uv_sync and uv_bin_pre and (studio_root / "pyproject.toml").is_file():
@@ -204,25 +115,38 @@ def run_install(
             if proc.returncode == 0:
                 repaired.append("ran `uv sync` in studio/")
             else:
-                repaired.append(f"warning: `uv sync` exited {proc.returncode}")
+                uv_sync_ok = False
+                repaired.append(f"error: `uv sync` exited {proc.returncode}")
 
     uv_bin = shutil.which("uv")
     ffmpeg_bin = shutil.which("ffmpeg")
     ffprobe_bin = shutil.which("ffprobe")
-    plugin_ok = _validate_installed_plugin(plugin_dst)
-    py_ok = sys.version_info >= (3, 9)
+    plugin_state = kreator_env.inspect_installed_plugin(plugin_dst, plugin_src if plugin_src.is_dir() else None)
+    plugin_ok = bool(plugin_state["ok"])
+    py_host_ok = sys.version_info >= (3, 9)
+    py_312_ok = (3, 12) <= sys.version_info[:2] < (3, 13) or bool(shutil.which("python3.12"))
+    if not py_312_ok and (studio_root / ".venv" / "pyvenv.cfg").is_file():
+        cfg_txt = (studio_root / ".venv" / "pyvenv.cfg").read_text(encoding="utf-8", errors="ignore")
+        if "3.12" in cfg_txt:
+            py_312_ok = True
 
     checks = {
-        "python_host": {"ok": py_ok, "detail": platform.python_version()},
+        "python_host": {"ok": py_host_ok, "detail": platform.python_version()},
+        "python_3_12": {
+            "ok": py_312_ok,
+            "detail": "uv managed 3.12" if py_312_ok and sys.version_info[:2] != (3, 12) else platform.python_version(),
+            "fix_cmd": None if py_312_ok else cmds["python_3_12"],
+        },
         "uv": {"ok": bool(uv_bin), "detail": uv_bin or "missing", "fix_cmd": None if uv_bin else cmds["uv"]},
-        "ffmpeg": {
+        "ffmpeg_bin": {
             "ok": bool(ffmpeg_bin and ffprobe_bin),
             "detail": f"{ffmpeg_bin} + ffprobe" if (ffmpeg_bin and ffprobe_bin) else "missing",
             "fix_cmd": None if (ffmpeg_bin and ffprobe_bin) else cmds["ffmpeg"],
         },
         "plugin_installed": {
             "ok": plugin_ok,
-            "detail": str(plugin_dst) if plugin_ok and plugin_dst is not None else "missing or invalid",
+            "status": plugin_state["status"],
+            "detail": plugin_state["detail"],
         },
     }
 
@@ -232,24 +156,25 @@ def run_install(
         if isinstance(val, dict) and not val["ok"] and val.get("fix_cmd")
     ]
 
+    overall_ok = plugin_ok and uv_sync_ok and (not studio_root.is_dir() or bool(uv_bin))
+    ws_state = kreator_env.probe_workspace(
+        resolved_repo,
+        studio_root=studio_root if studio_root.is_dir() else None,
+    )
+
     return {
-        "ok": plugin_ok and (not studio_root.is_dir() or bool(uv_bin)),
+        "ok": overall_ok,
         "repo_root": str(resolved_repo),
-        "platform": {
-            "system": system,
-            "release": platform.release(),
-            "machine": platform.machine(),
-            "is_wsl": is_wsl,
-            "package_manager": pkg_mgr,
-            "antigravity_plugins_dir": str(resolved_plugins) if resolved_plugins is not None else None,
-        },
+        "platform": plat,
         "plugin_id": PLUGIN_ID,
         "plugin_installed": plugin_ok,
+        "plugin_status": plugin_state["status"],
         "plugin_target": str(plugin_dst) if plugin_dst is not None else None,
         "repaired": repaired,
         "checks": checks,
         "fix_commands": cmds,
         "missing_external": missing_external,
+        "workspace_state": ws_state,
         "antigravity_link": f"[Agikit Kreator](customization://{PLUGIN_ID})",
     }
 
@@ -258,7 +183,7 @@ def _print_human(report: dict[str, Any]) -> None:
     plat = report["platform"]
     print(f"Agikit Kreator Installer — {plat['system']} ({plat['machine']}) | WSL={plat['is_wsl']}")
     print(f"Plugins Dir : {plat['antigravity_plugins_dir']}")
-    print(f"Plugin OK   : {'YES' if report['plugin_installed'] else 'NO'} -> {report['plugin_target']}")
+    print(f"Plugin OK   : {'YES' if report['plugin_installed'] else 'NO'} ({report['plugin_status']}) -> {report['plugin_target']}")
     if report["repaired"]:
         print("Repaired    :")
         for item in report["repaired"]:
@@ -275,21 +200,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fix", action="store_true", default=True, help="Auto-repair dirs, CSV, and plugin (default)")
     parser.add_argument("--check-only", action="store_true", help="Inspect only without modifying files")
     parser.add_argument("--no-uv-sync", action="store_true", help="Skip running `uv sync` inside studio/")
+    parser.add_argument("--allow-downgrade", action="store_true", help="Allow overwriting a newer installed plugin version")
     parser.add_argument("--plugins-dir", type=Path, default=None, help="Override Antigravity plugins directory")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")
     args = parser.parse_args(argv)
 
+    do_fix = bool(args.fix) and not args.check_only
     report = run_install(
         REPO_ROOT,
         plugins_dir=args.plugins_dir,
-        fix=not args.check_only,
+        fix=do_fix,
         run_uv_sync=not args.no_uv_sync,
+        allow_downgrade=args.allow_downgrade,
     )
     if args.json:
         print(json.dumps(report, indent=2))
     else:
         _print_human(report)
-    return 0 if report["plugin_installed"] else 1
+    return 0 if report["ok"] else 1
 
 
 if __name__ == "__main__":

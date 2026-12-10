@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "status": "draft",
+  "channel_name": "",
+  "niche": "",
+  "language": "id",
+  "default_aspect": "9:16",
+  "default_style_preset": "cyber-forensics",
+  "default_characters": [
+    "char-host-analyst"
+  ],
+  "default_path": "A",
+  "target_platforms": [
+    "yt_shorts",
+    "tiktok",
+    "ig_reels"
+  ]
+}

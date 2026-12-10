@@ -1,6 +1,6 @@
 # Jalur B — Animasi Kode 0-Kredit (Stickman, Explainer & Motion Graphic)
 
-Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme tinggi (Reels/Shorts 15–45 detik atau Explainer 60–90 detik) menggunakan kode deterministik dengan **0 kredit video AI**.
+Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme tinggi (Reels/Shorts 15–45 detik atau Explainer 60–90 detik) menggunakan kode deterministik dengan **0 kredit video AI**. *(Path `studio/...` berlaku di Mode Full Studio; pada Mode Standalone ganti `studio/` menjadi `./`.)*
 
 ---
 
@@ -48,7 +48,7 @@ ffmpeg -y -framerate 30 -i "<frame_dir>/frame_%05d.png" \
   -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart \
   "studio/episodes/<ep_id>/renders/final.mp4"
 ```
-*(Jika belum ada audio, hapus `-i ...bgm.mp3 -map 1:a:0 -shortest -c:a aac` dan gunakan `-map 0:v:0`).*
+*(Jika belum ada audio, hapus `-i ...bgm.mp3 -map 1:a:0 -shortest -c:a aac -b:a 192k` dan gunakan `-map 0:v:0`).*
 
 **Spesifikasi Caption & Safe-Zone (`QA-11`, 0 biaya aplikasi tambahan):** Render caption langsung di kode/Remotion — maksimal **2–4 kata per frasa**, tidak bertumpuk antar-beat, font tebal dengan *stroke + drop shadow*, dan aman dari ~20% area bawah serta tombol sisi kanan Shorts `9:16`.
 

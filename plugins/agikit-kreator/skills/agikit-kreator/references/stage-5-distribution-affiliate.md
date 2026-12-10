@@ -1,6 +1,6 @@
 # Stage 5 — Verifikasi Video, Humanize & Multi-Platform Distribution Pack
 
-Gunakan playbook ini **hanya setelah Gate 3 menyetujui `renders/final.mp4`** atau saat kreator meminta paket distribusi & affiliate.
+Gunakan playbook ini **hanya setelah Gate 3 menyetujui `renders/final.mp4`** atau saat kreator meminta paket distribusi & affiliate. *(Path `studio/...` berlaku di Mode Full Studio; pada Mode Standalone ganti `studio/` menjadi `./`.)*
 
 ---
 

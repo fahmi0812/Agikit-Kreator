@@ -1,6 +1,6 @@
 # Jalur A — Google Flow Video (Veo 3.1 & Gemini Omni 1.2 Flash) + Flow Music (Lyria)
 
-Gunakan playbook ini untuk **Short/TVC, Series, dan Movie** setelah **Gate 1** disetujui — seluruh mesin video & musik native berada di ekosistem Google Flow tanpa langganan MCP pihak ketiga.
+Gunakan playbook ini untuk **Short/TVC, Series, dan Movie** setelah **Gate 1** disetujui — seluruh mesin video & musik native berada di ekosistem Google Flow tanpa langganan MCP pihak ketiga. *(Path `studio/...` berlaku di Mode Full Studio; pada Mode Standalone ganti `studio/` menjadi `./`.)*
 
 ---
 
@@ -66,49 +66,49 @@ Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash
 ---
 
 ## 5. Perintah Ad-Hoc `ffmpeg` / `ffprobe` (QA & 0-Credit Trim)
-Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tambahan). Ganti path sesuai lokasi episode:
+Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tambahan). Selalu kutip path dengan `'...'` di bash/zsh (aman dari spasi & `!`); di PowerShell gunakan `"..."`.
 
 - **Cek stream & durasi asli klip (`ffprobe`):**
   ```bash
-  ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height -of json "studio/episodes/<ep_id>/renders/S01_v1.mp4"
+  ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height -of json 'studio/episodes/<ep_id>/renders/S01_v1.mp4'
   ```
 - **Buat 12-Frame Contact Sheet (`4x3`, aman untuk klip berdurasi pendek):**
   *(Hitung interval dari durasi asli `D`: `fps = 12 / D`)*
   ```bash
-  ffmpeg -y -i "studio/episodes/<ep_id>/renders/S01_v1.mp4" -vf "fps=12/8,scale=360:-2,tile=4x3" -frames:v 1 -update 1 "studio/episodes/<ep_id>/qa/S01_sheet12.png"
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/S01_v1.mp4' -vf 'fps=12/8,scale=360:-2,tile=4x3' -frames:v 1 -update 1 'studio/episodes/<ep_id>/qa/S01_sheet12.png'
   ```
 - **0-Credit Trim Window Rescue (potong akurat & aman untuk klip tanpa audio stream):**
   ```bash
-  ffmpeg -y -ss 1.2 -to 3.6 -i "studio/episodes/<ep_id>/renders/S01_v1.mp4" -map 0:v:0 -map 0:a? -c:v libx264 -pix_fmt yuv420p -c:a aac "studio/episodes/<ep_id>/renders/S01_trimmed.mp4"
+  ffmpeg -y -ss 1.2 -to 3.6 -i 'studio/episodes/<ep_id>/renders/S01_v1.mp4' -map 0:v:0 -map '0:a?' -c:v libx264 -pix_fmt yuv420p -c:a aac 'studio/episodes/<ep_id>/renders/S01_trimmed.mp4'
   ```
 - **Ekstrak Frame Terakhir (Bridge I2V ke Shot/Chapter Berikutnya):**
   ```bash
-  ffmpeg -y -sseof -0.1 -i "studio/episodes/<ep_id>/renders/S01_trimmed.mp4" -frames:v 1 -update 1 "studio/episodes/<ep_id>/anchors/S01_last.png"
+  ffmpeg -y -sseof -0.1 -i 'studio/episodes/<ep_id>/renders/S01_trimmed.mp4' -frames:v 1 -update 1 'studio/episodes/<ep_id>/anchors/S01_last.png'
   ```
 - **Potong Jeda Kosong VO (`silenceremove` — jalankan sebelum timing visual):**
   ```bash
-  ffmpeg -y -i "studio/episodes/<ep_id>/renders/vo_raw.wav" -af "silenceremove=stop_periods=-1:stop_duration=0.25:stop_threshold=-38dB" "studio/episodes/<ep_id>/renders/vo_tight.wav"
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/vo_raw.wav' -af 'silenceremove=stop_periods=-1:stop_duration=0.25:stop_threshold=-38dB' 'studio/episodes/<ep_id>/renders/vo_tight.wav'
   ```
 - **Ducking BGM Flow Music di Bawah VO (`sidechaincompress`):**
   ```bash
-  ffmpeg -y -i "studio/episodes/<ep_id>/renders/bgm.mp3" -i "studio/episodes/<ep_id>/renders/vo_tight.wav" -filter_complex "[0:a]volume=0.35[bg];[bg][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=250[ducked];[ducked][1:a]amix=inputs=2:duration=longest:normalize=0[out]" -map "[out]" -c:a aac -b:a 192k "studio/episodes/<ep_id>/renders/mix.m4a"
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/bgm.mp3' -i 'studio/episodes/<ep_id>/renders/vo_tight.wav' -filter_complex '[0:a]volume=0.35[bg];[bg][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=250[ducked];[ducked][1:a]amix=inputs=2:duration=longest:normalize=0[out]' -map '[out]' -c:a aac -b:a 192k 'studio/episodes/<ep_id>/renders/mix.m4a'
   ```
 - **Concat Klip Final (`concat` demuxer → `assembled.mp4`):**
   *(buat `renders/clips.txt` berisi `file 'S01_trimmed.mp4'` dst., pastikan resolusi/fps sama atau re-encode ringan)*
   ```bash
-  ffmpeg -y -f concat -safe 0 -i "studio/episodes/<ep_id>/renders/clips.txt" -i "studio/episodes/<ep_id>/renders/mix.m4a" -map 0:v:0 -map 1:a:0 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "studio/episodes/<ep_id>/renders/assembled.mp4"
+  ffmpeg -y -f concat -safe 0 -i 'studio/episodes/<ep_id>/renders/clips.txt' -i 'studio/episodes/<ep_id>/renders/mix.m4a' -map 0:v:0 -map 1:a:0 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart 'studio/episodes/<ep_id>/renders/assembled.mp4'
   ```
-- **Burn-in Caption `.ass` (2–4 kata, tebal+stroke+shadow, zona aman `9:16` per `QA-11`):**
+- **Burn-in Caption `.ass` (jalankan dari dalam `renders/` agar bebas error path spasi/Windows `C:\` di filter `ass=`):**
   ```bash
-  ffmpeg -y -i "studio/episodes/<ep_id>/renders/assembled.mp4" -vf "ass=studio/episodes/<ep_id>/renders/captions.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy -movflags +faststart "studio/episodes/<ep_id>/renders/final.mp4"
+  cd 'studio/episodes/<ep_id>/renders' && ffmpeg -y -i assembled.mp4 -vf 'ass=captions.ass' -c:v libx264 -pix_fmt yuv420p -c:a copy -movflags +faststart final.mp4
   ```
-- **Optical-Flow Slow-Mo Rescue (`minterpolate` + `atempo`, khusus klip pendek 2–4s yang gerak kameranya terlalu cepat — hindari pada klip panjang agar tidak berat/ghosting):**
+- **Optical-Flow Slow-Mo Rescue (`minterpolate` + `atempo`, khusus klip 2–4s terlalu cepat — hapus `-af atempo=0.75` jika klip tanpa audio):**
   ```bash
-  ffmpeg -y -i "studio/episodes/<ep_id>/renders/S01_trimmed.mp4" -vf "setpts=PTS/0.75,minterpolate=fps=24:mi_mode=mci" -af "atempo=0.75" -c:v libx264 -pix_fmt yuv420p -c:a aac "studio/episodes/<ep_id>/renders/S01_slow.mp4"
+  ffmpeg -y -i 'studio/episodes/<ep_id>/renders/S01_trimmed.mp4' -vf 'setpts=PTS/0.75,minterpolate=fps=24:mi_mode=mci' -af 'atempo=0.75' -c:v libx264 -pix_fmt yuv420p -c:a aac 'studio/episodes/<ep_id>/renders/S01_slow.mp4'
   ```
-- **Crossfade Sinematik (`xfade` + `acrossfade`, KHUSUS Long-Form `16:9` — DILARANG memakai *fade-in/crossfade* di pembuka `9:16` Shorts yang wajib visual penuh di `0.0s`):**
+- **Crossfade Sinematik (`xfade` + `acrossfade`, KHUSUS Long-Form `16:9` — DILARANG di pembuka `9:16` Shorts `0.0s`; ganti ke `-map '[v]'` saja jika klip bisu):**
   ```bash
-  ffmpeg -y -i "clip1.mp4" -i "clip2.mp4" -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.7:offset=<dur1_minus_0.7>[v];[0:a][1:a]acrossfade=d=0.7[a]" -map "[v]" -map "[a]" -c:v libx264 -pix_fmt yuv420p -c:a aac "joined.mp4"
+  ffmpeg -y -i clip1.mp4 -i clip2.mp4 -filter_complex '[0:v][1:v]xfade=transition=fade:duration=0.7:offset=<dur1_minus_0.7>[v];[0:a][1:a]acrossfade=d=0.7[a]' -map '[v]' -map '[a]' -c:v libx264 -pix_fmt yuv420p -c:a aac joined.mp4
   ```
 
 ---

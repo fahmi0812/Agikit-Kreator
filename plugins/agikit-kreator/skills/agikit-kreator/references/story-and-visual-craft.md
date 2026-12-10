@@ -1,6 +1,6 @@
 # Story & Visual Craft — Otak Cerita Anti-Slop, 5-Block Formula & NB3 Rules
 
-Referensi ini dipakai bersama di **Stage 2** sebelum membakar kredit gambar atau video apa pun.
+Referensi ini dipakai bersama di **Stage 2** sebelum membakar kredit gambar atau video apa pun. *(Path `studio/...` berlaku di Mode Full Studio; pada Mode Standalone ganti `studio/` menjadi `./`.)*
 
 ---
 
