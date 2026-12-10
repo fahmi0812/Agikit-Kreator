@@ -1,0 +1,8 @@
+{
+  "id": "retro-console",
+  "kind": "style",
+  "name": "Retro Console",
+  "tagline": "8-bit Terminal — layar CRT scanline halus, hijau/amber neon, monospace retro.",
+  "prompt_modifier": "retro 8-bit CRT phosphor green and amber terminal aesthetic, crisp pixel grid, dark phosphor screen",
+  "negative_prompt": "bright white background, blurry, modern glossy 3D, watermark, distorted proportions, unreadable text"
+}

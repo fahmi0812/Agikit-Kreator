@@ -1,0 +1,36 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node / HyperFrames
+node_modules/
+engine/.hyperframes/
+engine/*/node_modules/
+engine/*/.hyperframes/
+engine/*/active/
+engine/ep00_pilot_v2/runtime/
+engine/ep00_pilot_v2/shared/
+engine/ep00_pilot_v3/runtime/
+engine/ep00_pilot_v3/shared/
+episodes/*/04_renders/look_*/
+
+# Models, Cache, & Heavy Renders
+assets/models/
+episodes/*/03_audio/cache/
+episodes/*/04_renders/*.mp4
+episodes/*/04_renders/qa_stills/
+
+# Secrets & Logs (NON-NEGOTIABLE)
+.env
+.env.*
+!.env.example
+*.log
+colab.log
+*.token
+credentials.json
+.cloak-profiles/
+episodes/*/01_reverse/frames/
+intake/
+.runtime_heavy.lock

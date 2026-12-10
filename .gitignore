@@ -1,0 +1,42 @@
+# Secrets & Credentials (NON-NEGOTIABLE)
+Kredensial/
+.env
+.env.*
+!.env.example
+!studio/.env.example
+*.log
+*.token
+credentials.json
+.cloak-profiles/
+
+# Local-only workspace, v1/v2 archive (72MB), & agent scratch
+archive/
+.agikit/
+.tmp/
+resume.md
+browser_sandbox/
+
+# Python / uv & build artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+studio/.venv/
+*.egg-info/
+studio/*.egg-info/
+studio/tmp/
+studio/intake/
+studio/Logo/
+
+# Personal episodes, project bibles, & heavy media renders
+studio/episodes/*
+!studio/episodes/.gitkeep
+studio/projects/*
+!studio/projects/.gitkeep
+studio/assets/*
+!studio/assets/.gitkeep
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3

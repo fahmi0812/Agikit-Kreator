@@ -1,0 +1,21 @@
+{
+  "name": "agikit-kreator",
+  "displayName": "Agikit Kreator",
+  "version": "1.1.0",
+  "description": "Guided cross-OS AI creative production studio (/agikit-kreator): Anti-Slop story craft, Nano Banana 3 anchors, Google Flow Video & Music direction, 0-credit Code Animation, and 6-platform Humanized Distribution Pack.",
+  "author": {
+    "name": "fahmi0812",
+    "url": "https://github.com/fahmi0812"
+  },
+  "homepage": "https://github.com/fahmi0812/Agikit-Kreator",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fahmi0812/Agikit-Kreator.git"
+  },
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "/agikit-kreator mulai produksi video sinematik di Google Flow",
+    "/agikit-kreator buat animasi kode 0-kredit (stickman / explainer)",
+    "/agikit-kreator lanjutkan episode, perbaiki 1 shot, atau buat paket distribusi"
+  ]
+}

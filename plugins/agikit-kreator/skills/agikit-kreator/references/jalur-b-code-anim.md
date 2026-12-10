@@ -1,0 +1,57 @@
+# Jalur B — Animasi Kode 0-Kredit (Stickman, Explainer & Motion Graphic)
+
+Gunakan playbook ini saat user memilih **Jalur B** — membuat video ber-ritme tinggi (Reels/Shorts 15–45 detik atau Explainer 60–90 detik) menggunakan kode deterministik dengan **0 kredit video AI**.
+
+---
+
+## 1. Format Andalan Jalur B
+1. **Abstract Concept Race / Stickman Metaphor (9:16, 15–30s):**
+   - Mengubah konsep abstrak (*Talent vs Money vs Hard Work vs Luck*, *Focus vs Distraction*, *Fear vs Discipline*) menjadi karakter stickman atau ikon geometris glowing dengan warna kontras di atas latar gelap (`#0B0F17`).
+   - Setiap 2–3 detik harus ada progres visual/kompetisi yang memancing rasa ingin tahu sampai detik akhir.
+2. **Cyber-Forensics / Tech Explainer Diagram (16:9 atau 9:16, 30–90s):**
+   - Alur paket data, arsitektur sistem, anatomi bug/enkripsi, kartu UI bergerak, garis panah animasi, dan sorotan kode yang bersih tanpa artefak teks AI.
+3. **Kinetic Typography & Hook Cards:**
+   - Teks punchy sinkron dengan beat/narasi untuk pembuka video atau disisipkan di antara klip statis/diagram.
+
+---
+
+## 2. Alur Produksi Deterministik (Tetap 0 Heavy Deps di `studio/`)
+1. **Kunci Cerita & VO-First Timing di `episode.json`:** Tetap gunakan `uv run studio new` & `uv run studio export` agar naskah, durasi tiap beat (`S01..SNN`), dan progress tercatat di `studio/episodes/<ep_id>/`. Jika memakai narasi, rekam VO sendiri → jalankan `ffmpeg silenceremove` → ukur timestamp tiap kalimat terlebih dulu agar cue animasi di kode mengikuti beat suara.
+2. **Spesifikasi Gaya Terukur (*Quantified Color & Timing Budget*):** Saat menulis kode/prompt Jalur B, cantumkan porsi area palet HEX secara eksplisit (mis. 70% latar `#0B0F17`, 20% panel `#131B2E`, 10% aksen tunggal `#38BDF8`), rasio ketebalan garis, proporsi durasi transisi, dan daftar `Avoid:` (tanpa menambah file JSON ke `studio/presets/`).
+3. **Pilih Skill & Kontrak Render Deterministik:**
+   - Untuk animasi React terstruktur & timeline kompleks: ikuti skill **`remotion`** atau **`motionmaxxing`** / **`gsap-timeline`** yang sudah terpasang. Boleh juga merujuk `XiaoyeCodes/code-animation-prompts` sebagai **skill eksternal opsional** yang dipasang user sendiri (*catatan lisensi: inti koleksinya non-MIT dan melarang bundling/resale komersial — dilarang menyalin atau mem-vendor 125 MB asetnya ke repo Fokus Kreator*).
+   - Untuk halaman **HTML5 Canvas / SVG self-contained** (`studio/episodes/<ep_id>/scene.html`): standarkan ke **`window.renderAt = async (t) => { ... }`** (berbasis detik `float`), dukung query **`?export=1`** (matikan `requestAnimationFrame` & CSS autoplay serta kunci *seeded RNG*), dan tunggu **`await document.fonts.ready`** sebelum menangkap frame. Aset **Live Editable SVG** dari **Nano Banana 3** (Google Flow) dapat langsung dimasukkan ke `scene.html` / Remotion untuk explainer callout.
+4. **Integrasi Audio (Opsional):**
+   - Padukan dengan voiceover sendiri (`vo_tight.wav`) atau BGM/SFX orisinal dari **Google Flow Music** (`renders/bgm.mp3`).
+
+---
+
+## 3. Render & Visual QA (`ffmpeg`)
+Jangan pernah menambahkan Playwright, Chromium, atau library render lain ke dalam `studio/pyproject.toml` (`dependencies = []`). Playwright/Chromium tetap bersifat **eksternal/ad-hoc** di luar `studio/`.
+
+**Jalur Utama — Streaming Pipe Tanpa File PNG Sementara (`ffmpeg -f image2pipe`):**
+```bash
+ffmpeg -y -f image2pipe -vcodec png -framerate 30 -i - \
+  -i "studio/episodes/<ep_id>/renders/bgm.mp3" \
+  -map 0:v:0 -map 1:a:0 -shortest \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+  -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart \
+  "studio/episodes/<ep_id>/renders/final.mp4"
+```
+
+**Fallback (bila Playwright tidak terpasang atau memakai export PNG berurutan):**
+```bash
+ffmpeg -y -framerate 30 -i "<frame_dir>/frame_%05d.png" \
+  -i "studio/episodes/<ep_id>/renders/bgm.mp3" \
+  -map 0:v:0 -map 1:a:0 -shortest \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+  -c:v libx264 -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart \
+  "studio/episodes/<ep_id>/renders/final.mp4"
+```
+*(Jika belum ada audio, hapus `-i ...bgm.mp3 -map 1:a:0 -shortest -c:a aac` dan gunakan `-map 0:v:0`).*
+
+**Spesifikasi Caption & Safe-Zone (`QA-11`, 0 biaya aplikasi tambahan):** Render caption langsung di kode/Remotion — maksimal **2–4 kata per frasa**, tidak bertumpuk antar-beat, font tebal dengan *stroke + drop shadow*, dan aman dari ~20% area bawah serta tombol sisi kanan Shorts `9:16`.
+
+Setelah render selesai:
+1. Buat 12-frame contact sheet (`qa/final_sheet12.png`) via `ffmpeg` untuk memverifikasi teks tidak terpotong di zona aman (margin atas/bawah Reels) dan transisi berjalan mulus.
+2. Masuk **Gate 3**: minta persetujuan user sebelum menandai `uv run studio mark "<ep_id>" S01 done` (dan seterusnya).

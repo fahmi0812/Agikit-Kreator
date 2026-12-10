@@ -1,0 +1,8 @@
+{
+  "id": "paper-comic",
+  "kind": "style",
+  "name": "Paper Comic",
+  "tagline": "Warm Editorial — kertas krem hangat, garis tinta tegas komik, aksen pop cerah.",
+  "prompt_modifier": "warm cream paper editorial comic illustration, bold clean ink outlines, vibrant cobalt and crimson accents",
+  "negative_prompt": "dark muddy shadows, blurry, photorealistic CGI, watermark, distorted anatomy, extra fingers, garbled speech bubbles"
+}

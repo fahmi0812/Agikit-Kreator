@@ -1,0 +1,10 @@
+{
+  "id": "char-storybook-hero",
+  "kind": "character",
+  "name": "Storybook Hero",
+  "tagline": "Tokoh petualang ceria bergaya buku cerita animasi dengan jubah hangat & tas selempang.",
+  "role": "Playful storybook protagonist",
+  "appearance": "cheerful stylized animated storybook adventurer wearing a cobalt tunic, warm amber scarf, brown satchel, expressive bright eyes",
+  "prompt_modifier": "consistent character design of Storybook Hero, cheerful stylized 3D animated storybook adventurer wearing a cobalt tunic, warm amber scarf, and brown satchel",
+  "negative_prompt": "dark horror look, trademarked superhero logo, distorted anatomy, extra fingers, blurry, watermark"
+}

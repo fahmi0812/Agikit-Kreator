@@ -1,0 +1,8 @@
+{
+  "id": "line-diagram",
+  "kind": "style",
+  "name": "Line Diagram",
+  "tagline": "Kurzgesagt / Manim-lite — grid bersih, vektor garis kontras, edukatif.",
+  "prompt_modifier": "clean vector educational flat illustration, crisp geometric lines, teal and warm coral contrast on deep slate",
+  "negative_prompt": "photorealistic noise, heavy grunge, blurry, watermark, cluttered background, distorted geometry, garbled labels"
+}

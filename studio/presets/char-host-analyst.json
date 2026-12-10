@@ -1,0 +1,10 @@
+{
+  "id": "char-host-analyst",
+  "kind": "character",
+  "name": "Host Analyst",
+  "tagline": "Narator analis utama dengan jaket utilitas gelap, kacamata tipis, dan gestur ekspresif.",
+  "role": "Lead narrator and forensic investigator",
+  "appearance": "young Southeast Asian tech analyst, dark slate utility jacket with subtle cyan trim, minimalist glasses, neat short hair, confident expressive posture",
+  "prompt_modifier": "consistent character design of Host Analyst, young Southeast Asian tech analyst wearing a dark slate utility jacket with subtle cyan trim and minimalist glasses, clear facial features, expressive hand gestures",
+  "negative_prompt": "inconsistent outfit, changing hair color, extra limbs, distorted face, blurry, watermark"
+}

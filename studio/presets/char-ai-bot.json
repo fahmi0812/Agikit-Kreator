@@ -1,0 +1,10 @@
+{
+  "id": "char-ai-bot",
+  "kind": "character",
+  "name": "AI Companion Bot",
+  "tagline": "Robot pendamping ringkas berlayar LED ekspresif dengan aksen cyan & amber.",
+  "role": "Friendly AI assistant companion",
+  "appearance": "compact rounded matte-obsidian floating companion robot with glowing cyan LED visor eyes, amber status ring, articulated mini arms",
+  "prompt_modifier": "consistent character design of AI Companion Bot, compact rounded matte-obsidian floating companion robot with glowing cyan LED visor eyes and warm amber status ring",
+  "negative_prompt": "human face, scary monster, rusty junk, blurry, extra arms, watermark"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "cyber-forensics",
+  "kind": "style",
+  "name": "Cyber Forensics",
+  "tagline": "Default Dark — forensik siber, cyan/amber & crimson, mono+sans, gerak halus.",
+  "prompt_modifier": "dark cyber forensics studio lighting, obsidian background, surgical cyan and amber rim light, sharp editorial 3D",
+  "negative_prompt": "blurry, low quality, oversaturated neon clutter, watermark, distorted face, extra limbs, illegible garbled text"
+}

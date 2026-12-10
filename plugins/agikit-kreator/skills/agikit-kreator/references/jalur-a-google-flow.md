@@ -1,0 +1,111 @@
+# Jalur A — Google Flow Video (Veo 3.1 & Gemini Omni 1.2 Flash) + Flow Music (Lyria)
+
+Gunakan playbook ini untuk **Short/TVC, Series, dan Movie** setelah **Gate 1** disetujui — seluruh mesin video & musik native berada di ekosistem Google Flow tanpa langganan MCP pihak ketiga.
+
+---
+
+## 1. Disiplin Kredit 70/30 & Risk Matrix
+Sebelum membuka Google Flow, tandai setiap scene di blueprint:
+- **`static_4k` (0 kredit video):** Opening title card, infografik, diagram, atau final KV end-card → generate gambar via `image-generator` saja atau animasikan ringan via `ffmpeg` (ken burns/fade), **jangan** bakar kredit Veo.
+- **Video Clip `x1` (low-risk):** Fluida tunggal, gerakan kamera lambat, objek stabil (`T2V` atau `I2V` dengan `SNN_anchor.png`).
+- **Video Clip `x3` (high-risk):** Interaksi tangan bersarung, memotong makanan, transisi morphing kompleks, ekspresi karakter ketat.
+
+---
+
+## 2. Gate 2 — Kunci Visual Anchor (`S00` & `SNN_anchor.png`, 0 Kredit Video)
+1. Generate `S00` *Master Identity Turnaround* via `image-generator` dan simpan salinannya ke `studio/episodes/<ep_id>/anchors/S00.png`.
+2. Untuk setiap shot yang akan masuk mode *Frames-to-Video (I2V)*, generate **1 gambar full-frame tunggal** (`studio/episodes/<ep_id>/anchors/SNN_anchor.png`) dengan mengacu pada `S00.png`. **DILARANG** memakai kolase multi-panel `S00.png` langsung sebagai Start Frame I2V (`QA-01`).
+3. **GATE 2 (`ask_question`):** Tampilkan preview `S00.png` & anchor ke user. Pilihan:
+   - `Approve Visual Anchor & Buka Google Flow`
+   - `Regenerate Anchor Tertentu`
+   - `Pakai Mode Manual Copy-Paste (Buka prompts.html saja)`
+
+---
+
+## 3. Preflight Browser & Disposable Single-Shot Actuator
+Buka `https://flow.google.com/` lewat built-in `browser` subagent (`Model="flash"`):
+1. **Preflight Session Gate (WAJIB sebelum generate shot mana pun):**
+   - Jika muncul halaman Login Google atau CAPTCHA/anti-bot check → **BERHENTI seketika**, laporkan ke user, dan minta user login / menyelesaikan verifikasi langsung di panel browser (dilarang keras mencoba bypass login/CAPTCHA).
+   - Lanjutkan hanya setelah user mengonfirmasi sesi Google Flow sudah siap.
+2. **Aturan Staging Upload & Download:**
+   - Untuk mengunggah gambar anchor ke Flow, salin `anchors/SNN_anchor.png` ke `<Artifact Directory>/browser_sandbox/uploads/<filename>` dan kirim nama file tunggal `<filename>` ke prompt `browser` subagent (ingat `uploads/` terhapus otomatis saat lintas domain atau turn selesai).
+   - Jangan simpan screenshot akun/billing/login pribadi ke dalam folder workspace.
+3. **Disposable Single-Shot Loop (Anti Double-Spend):**
+   - Eksekusi **1 shot per konfirmasi** (atau mini-batch eksplisit yang batas maksimal kredit/klipnya sudah disetujui user di Gate 1/2).
+   - **Aturan Prompt I2V Anchor-Delta (`QA-13`):** Saat memakai *Frames-to-Video (I2V)* dengan `SNN_anchor.png`, masukkan **hanya perubahan gerak/transisi** (`visual_prompt` aksi + `camera_notes` + foley suffix) — **jangan** ulang deskripsi tekstur statis yang sudah ada di gambar anchor dan **jangan** tempel boilerplate `"Reference Sheet #00"` (tetap biarkan `prompts.html` hasil `studio export` utuh sebagai fallback manual T2V/*Ingredients*).
+   - **Mitigasi *Face-Block* Flow & Fallback Native `Gemini Omni 1.2 Flash`:** Google Flow I2V sering memblokir upload wajah manusia fotorealistis → utamakan preset bergaya (`cyber-forensics`, `paper-comic`, `chalk-doodle`) atau mode *Ingredients-to-Video*. Untuk klip hingga **15 detik**, draft cepat `360p`/`720p` → upscale `1080p`/`4K`, atau edit V2V percakapan atas footage *orisinal* sendiri, gunakan **Gemini Omni 1.2 Flash** native di Google Flow.
+   - Pilih model (`Veo 3.1 Fast` untuk hemat kredit, `Gemini Omni 1.2 Flash` untuk klip 15s/V2V, atau sesuai preferensi user), sesuaikan rasio (`9:16` / `16:9`), pilih jumlah varian (`1` atau `3`), masukkan prompt, dan tekan Generate.
+   - Setelah download selesai (pastikan **bukan** file `.crdownload` parsial), verifikasi stream video dengan `ffprobe`, pindahkan bersih ke:
+     `studio/episodes/<ep_id>/renders/SXX_vN.mp4`
+   - Perbarui progres resmi di disk:
+     ```bash
+     cd studio && uv run studio mark "<ep_id>" "SXX" done
+     ```
+4. **Protokol Error / Rate Limit / UI Drift (Instant Fallback):**
+   - Jika shot gagal, retry maksimal **1×** saja setelah cek status render apakah sudah masuk agar tidak double-spend kredit.
+   - Jika Google Flow mengubah UI secara drastis, memunculkan CAPTCHA, atau terkena limit kuota → **hentikan loop browser segera**, laporkan daftar shot yang sudah `done` vs `pending`, dan arahkan user ke `studio/episodes/<ep_id>/prompts.html` sebagai fallback copy-paste siap pakai.
+
+---
+
+## 4. VO-First Audio-Arc, Flow Music (Lyria) & Native ASMR Mixing
+- **Default VO Tahan Kebijakan YPP:** Gunakan **Suara Manusia Sendiri** sebagai standar utama untuk mencegah risiko *Inauthentic Content* (jika memakai AI VO eksternal, wajib paket komersial berbayar + audit *line-by-line*; dilarang pakai lagu pop *sped-up* bajakan agar porsi Creator Pool tetap **100%**).
+- **Urutan Sinkronisasi VO-First (Wajib agar Audio/Visual tidak meleset):**
+  1. Rekam VO (`vo_raw.wav`) → jalankan `ffmpeg silenceremove` untuk membuang jeda kosong **sebelum** mengukur durasi visual.
+  2. Ukur timestamp tiap beat suara → kunci durasi & window trim klip video mengikuti ritme VO.
+  3. Ambil BGM orisinal dari **Flow Music (Lyria)** (`renders/bgm.mp3`), terapkan `sidechaincompress` *ducking* di bawah VO + angkat volume saat klimaks, jaga `0.0–1.0s` bebas SFX keras, dan pertahankan `QA-07` pada prompt video Veo agar foley native (cipratan, kerenyahan, langkah kaki) tetap bersih tanpa tabrakan musik.
+
+---
+
+## 5. Perintah Ad-Hoc `ffmpeg` / `ffprobe` (QA & 0-Credit Trim)
+Semua operasi media memanfaatkan `ffmpeg` & `ffprobe` sistem (0 paket Python tambahan). Ganti path sesuai lokasi episode:
+
+- **Cek stream & durasi asli klip (`ffprobe`):**
+  ```bash
+  ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height -of json "studio/episodes/<ep_id>/renders/S01_v1.mp4"
+  ```
+- **Buat 12-Frame Contact Sheet (`4x3`, aman untuk klip berdurasi pendek):**
+  *(Hitung interval dari durasi asli `D`: `fps = 12 / D`)*
+  ```bash
+  ffmpeg -y -i "studio/episodes/<ep_id>/renders/S01_v1.mp4" -vf "fps=12/8,scale=360:-2,tile=4x3" -frames:v 1 -update 1 "studio/episodes/<ep_id>/qa/S01_sheet12.png"
+  ```
+- **0-Credit Trim Window Rescue (potong akurat & aman untuk klip tanpa audio stream):**
+  ```bash
+  ffmpeg -y -ss 1.2 -to 3.6 -i "studio/episodes/<ep_id>/renders/S01_v1.mp4" -map 0:v:0 -map 0:a? -c:v libx264 -pix_fmt yuv420p -c:a aac "studio/episodes/<ep_id>/renders/S01_trimmed.mp4"
+  ```
+- **Ekstrak Frame Terakhir (Bridge I2V ke Shot/Chapter Berikutnya):**
+  ```bash
+  ffmpeg -y -sseof -0.1 -i "studio/episodes/<ep_id>/renders/S01_trimmed.mp4" -frames:v 1 -update 1 "studio/episodes/<ep_id>/anchors/S01_last.png"
+  ```
+- **Potong Jeda Kosong VO (`silenceremove` — jalankan sebelum timing visual):**
+  ```bash
+  ffmpeg -y -i "studio/episodes/<ep_id>/renders/vo_raw.wav" -af "silenceremove=stop_periods=-1:stop_duration=0.25:stop_threshold=-38dB" "studio/episodes/<ep_id>/renders/vo_tight.wav"
+  ```
+- **Ducking BGM Flow Music di Bawah VO (`sidechaincompress`):**
+  ```bash
+  ffmpeg -y -i "studio/episodes/<ep_id>/renders/bgm.mp3" -i "studio/episodes/<ep_id>/renders/vo_tight.wav" -filter_complex "[0:a]volume=0.35[bg];[bg][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=250[ducked];[ducked][1:a]amix=inputs=2:duration=longest:normalize=0[out]" -map "[out]" -c:a aac -b:a 192k "studio/episodes/<ep_id>/renders/mix.m4a"
+  ```
+- **Concat Klip Final (`concat` demuxer → `assembled.mp4`):**
+  *(buat `renders/clips.txt` berisi `file 'S01_trimmed.mp4'` dst., pastikan resolusi/fps sama atau re-encode ringan)*
+  ```bash
+  ffmpeg -y -f concat -safe 0 -i "studio/episodes/<ep_id>/renders/clips.txt" -i "studio/episodes/<ep_id>/renders/mix.m4a" -map 0:v:0 -map 1:a:0 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "studio/episodes/<ep_id>/renders/assembled.mp4"
+  ```
+- **Burn-in Caption `.ass` (2–4 kata, tebal+stroke+shadow, zona aman `9:16` per `QA-11`):**
+  ```bash
+  ffmpeg -y -i "studio/episodes/<ep_id>/renders/assembled.mp4" -vf "ass=studio/episodes/<ep_id>/renders/captions.ass" -c:v libx264 -pix_fmt yuv420p -c:a copy -movflags +faststart "studio/episodes/<ep_id>/renders/final.mp4"
+  ```
+
+---
+
+## 6. Stage 4 *The Fixer* — Matriks Diagnosa & Pairwise A/B QA (`QA-13`)
+**Aturan Keras:** Dilarang *blind reroll* prompt identik — diagnosa gejala terlebih dulu dan ubah minimal 1 variabel target (maksimal 1× revisi per gate, `QA-09`).
+
+| Gejala | Penyebab Umum | Rollback & Perbaikan Pertama |
+|---|---|---|
+| Cacat di frame pertama / komposisi salah | Anchor I2V kurang presisi | Rollback ke `anchors/SNN_anchor.png` (pakai NB3 *editable layer* untuk perbaikan parsial) |
+| Wajah / kostum karakter berubah | Ref identitas atau absensi bocor | Rollback ke `anchors/S00.png` + kunci *Absence Lock* (`QA-12`) |
+| Teks acak/rusak muncul di layar | Dialog bertanda kutip di `visual_prompt` | Hapus kutipan ucapan dari `visual_prompt`, tambah `no text on screen` (`QA-12`) |
+| Properti menghilang / melayang aneh | Posisi akhir benda tidak dikunci | Nyatakan *prop fate* eksplisit (`QA-12`) |
+| Awal bagus tapi paruh akhir meleset | Drift temporal klip video | **0-credit `ffmpeg` trim** (`QA-08`), jangan generate ulang |
+| Gerak kamera membingungkan / wajah meleleh | Multi-gerak atau orbit 360° wajah | Kurangi menjadi 1 gerak kamera/beat & hindari orbit 360° pada wajah |
+
+**Pairwise A/B QA:** Saat membandingkan `SXX_v1.mp4` vs `SXX_v2.mp4`, nilai secara berdampingan dalam dua urutan (`v1 vs v2` lalu `v2 vs v1`) untuk mencegah bias posisi; cek cacat keras (*hard defects*) sebelum menilai estetika.
